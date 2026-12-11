@@ -5,6 +5,8 @@
 # Conserva BACKUP_KEEP_DAYS giorni (predefinito 30). Pianificare con cron, es. ogni notte alle 02:15.
 set -euo pipefail
 cd "$(dirname "$0")/.."
+# Legge una variabile da .env senza eseguirlo come script (i valori possono contenere spazi).
+env_value() { { grep -E "^$1=" .env 2>/dev/null || true; } | tail -1 | cut -d= -f2- | sed -e 's/^["'\'']//' -e 's/["'\'']$//'; }
 MODE="${MODE:-docker}"
 BACKUP_DIR="${BACKUP_DIR:-./backups}"
 STAMP="$(date +%Y%m%d-%H%M%S)"
@@ -13,7 +15,7 @@ mkdir -p "$DEST"
 umask 077
 
 if [ "$MODE" = "docker" ]; then
-  set -a; source .env; set +a
+  POSTGRES_USER="$(env_value POSTGRES_USER)"; POSTGRES_DB="$(env_value POSTGRES_DB)"
   docker compose exec -T db pg_dump -U "${POSTGRES_USER:-benedettine}" -Fc "${POSTGRES_DB:-benedettine}" > "$DEST/database.dump"
   docker compose run --rm -T --no-deps --entrypoint "" web tar -C /data -czf - media > "$DEST/media.tar.gz"
 else

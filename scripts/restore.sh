@@ -5,6 +5,8 @@
 # ATTENZIONE: sostituisce i dati attuali. Fermare sito e worker prima del ripristino.
 set -euo pipefail
 cd "$(dirname "$0")/.."
+# Legge una variabile da .env senza eseguirlo come script (i valori possono contenere spazi).
+env_value() { { grep -E "^$1=" .env 2>/dev/null || true; } | tail -1 | cut -d= -f2- | sed -e 's/^["'\'']//' -e 's/["'\'']$//'; }
 SRC="${1:?Indicare la cartella del backup}"
 MODE="${MODE:-docker}"
 (cd "$SRC" && sha256sum -c SHA256SUMS)
@@ -15,7 +17,7 @@ trap 'rm -f "$LIST"' EXIT
 pg_restore -l "$SRC/database.dump" | grep -v -E "EXTENSION|COMMENT - EXTENSION" > "$LIST"
 
 if [ "$MODE" = "docker" ]; then
-  set -a; source .env; set +a
+  POSTGRES_USER="$(env_value POSTGRES_USER)"; POSTGRES_DB="$(env_value POSTGRES_DB)"
   docker compose stop web worker
   docker compose exec -T db psql -U "${POSTGRES_USER:-benedettine}" -d "${POSTGRES_DB:-benedettine}" -c "CREATE EXTENSION IF NOT EXISTS btree_gist"
   docker compose cp "$LIST" db:/tmp/restore.list

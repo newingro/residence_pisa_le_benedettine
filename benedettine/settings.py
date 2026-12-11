@@ -254,7 +254,7 @@ OTP_TOTP_THROTTLE_FACTOR = 1
 # Limiti di frequenza
 LOGIN_RATE_LIMIT = (5, 15 * 60)  # 5 tentativi falliti ogni 15 minuti per utente e indirizzo
 OTP_RATE_LIMIT = (6, 15 * 60)
-PUBLIC_FORM_RATE_LIMIT = (8, 60 * 60)  # invii per indirizzo IP in un'ora
+PUBLIC_FORM_RATE_LIMIT = (env_int("PUBLIC_FORM_RATE_LIMIT_PER_HOUR", 8), 60 * 60)  # invii per indirizzo IP in un'ora
 
 LOGGING = {
     "version": 1,

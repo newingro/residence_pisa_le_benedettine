@@ -1,5 +1,7 @@
 # Residence Le Benedettine: analisi del sito attuale e brainstorming per il nuovo sistema
 
+> **Nota (11 dicembre 2026) · documento di lavoro superato per le condizioni di gestione.** Questa analisi descrive il vecchio sito e la gestione precedente (Società Cooperativa Ballarò): recapiti, PEC, orari, pagamenti, cancellazioni e foto qui citati **non** valgono per la nuova gestione di Siglobal srl. Fanno fede l'incarico di sviluppo e i documenti in `docs/` (riepilogo di consegna, guida, note tecniche). Restano utili i dati di base del listino di riferimento e l'inventario delle URL.
+
 > Analisi del sito **www.residence.pi.it** fatta l'11 dicembre 2026 su una copia completa: 121 pagine HTML in 5 lingue, 267 immagini, CSS e JS, intestazioni del server, sitemap e robots, più gli screenshot desktop (1280 px) e mobile (390 px).
 > Tutti i dati qui sotto vengono dal sito live, salvo dove è scritto "da verificare".
 

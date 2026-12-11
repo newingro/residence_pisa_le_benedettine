@@ -162,3 +162,43 @@ def test_draft_list_not_public_but_visible_in_staff_preview(client, seed_list, a
     html = client.get("/camere-e-tariffe/").content.decode()
     assert "41,16 €" in html and "listino in bozza" in html
     assert client.get("/camere-e-tariffe/")["Cache-Control"] == "private, no-store"
+
+
+@pytest.mark.django_db
+def test_stay_across_two_price_lists_is_left_to_the_manager(published_list, admin_user):
+    from apps.stays.services import _price_snapshot
+
+    today = services.today_rome()
+    new = services.duplicate(published_list, admin_user, valid_from=today + datetime.timedelta(days=10))
+    services.publish(new, admin_user)
+    singola = RoomType.objects.get(code="singola")
+    inside, spans = _price_snapshot(singola, today + datetime.timedelta(days=1), today + datetime.timedelta(days=8))
+    assert not spans and inside["tariffe"]["Notte"] == "41,16 €"
+    across, spans = _price_snapshot(singola, today + datetime.timedelta(days=5), today + datetime.timedelta(days=15))
+    assert spans and "tariffe" not in across and len(across["listini"]) == 2
+
+
+@pytest.mark.django_db
+def test_issued_quote_keeps_original_amount(published_list, admin_user):
+    import uuid
+
+    from apps.stays.models import StayRequest
+
+    stay = StayRequest.objects.create(
+        submission_token=uuid.uuid4(), kind="individuale", full_name="A", email="a@example.org",
+        arrival=services.today_rome() + datetime.timedelta(days=2), departure=services.today_rome() + datetime.timedelta(days=9),
+        privacy_version="v", quote_amount_cents=21560, quote_price_list=published_list,
+    )
+    copy = services.duplicate(published_list, admin_user, valid_from=services.today_rome() + datetime.timedelta(days=1))
+    bases = bases_of(copy)
+    bases[(RoomType.objects.get(code="singola").pk, Duration.WEEK)] = 30000
+    fields = {"name": "Nuovo", "valid_from": copy.valid_from, "valid_to": None, "discount_bp": 200,
+              "discount_label": "x", "public_note": "", "source_note": ""}
+    copy = services.save_draft(copy, fields=fields, bases=bases, user=admin_user, expected_version=copy.version)
+    services.publish(copy, admin_user)
+    stay.refresh_from_db()
+    assert stay.quote_amount_cents == 21560 and stay.quote_display == "215,60 €"
+    from django.db.models import ProtectedError
+
+    with pytest.raises(ProtectedError), transaction.atomic():
+        published_list.delete()  # il listino di un preventivo emesso è protetto

@@ -60,7 +60,8 @@ class Photo(RightsMixin, AbstractImage):
         "Soggetto", max_length=20, choices=Subject.choices, default=Subject.RESIDENCE, db_index=True
     )
 
-    admin_form_fields = Image.admin_form_fields + (
+    # Senza «tag»: non servono qui e il widget di Wagtail non ha un'etichetta accessibile.
+    admin_form_fields = tuple(f for f in Image.admin_form_fields if f != "tags") + (
         "subject",
         "publication_status",
         "provenance",
@@ -95,7 +96,6 @@ class Attachment(RightsMixin, AbstractDocument):
         "title",
         "file",
         "collection",
-        "tags",
         "version_label",
         "publication_status",
         "provenance",

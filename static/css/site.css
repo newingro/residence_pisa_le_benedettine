@@ -162,6 +162,7 @@ code, .mono { font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, mono
 @media (max-width: 800px) {
   .hero-grid { grid-template-columns: 1fr; padding-top: 1.5rem; }
   .hero-media { order: 2; }
+  .hero-media img { aspect-ratio: 16 / 9; object-fit: cover; }
 }
 
 /* Tabelle e prezzi ------------------------------------------------------------------------ */
@@ -348,4 +349,11 @@ figcaption { font-size: .95rem; color: var(--muted); margin-top: .5rem; }
 @media print {
   .site-header nav, .info-strip, .skip-link, .preview-banner, .env-ribbon, .site-footer, .button { display: none !important; }
   body { background: #fff; }
+}
+
+@media (max-width: 420px) {
+  .brand-name { font-size: 1.05rem; }
+  .brand-sub { font-size: .8rem; }
+  .js .nav-toggle { padding: .45rem .65rem; }
+  .site-header .container { gap: .5rem; }
 }

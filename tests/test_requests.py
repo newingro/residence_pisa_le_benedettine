@@ -241,3 +241,13 @@ def test_admin_request_detail_notes_status_and_export_permission(client, manager
         assert denied.redirect_chain or denied.status_code == 403  # Wagtail rimanda alla bacheca con un avviso
         assert stay.reference not in denied.content.decode()
         assert stay.email not in denied.content.decode()
+
+
+@pytest.mark.django_db
+def test_public_form_rate_limit(client, settings):
+    settings.PUBLIC_FORM_RATE_LIMIT = (2, 3600)
+    assert client.post("/richiedi-disponibilita/", individual_payload()).status_code == 302
+    assert client.post("/richiedi-disponibilita/", individual_payload()).status_code == 302
+    blocked = client.post("/richiedi-disponibilita/", individual_payload())
+    assert blocked.status_code == 429 and "molte richieste" in blocked.content.decode()
+    assert StayRequest.objects.count() == 2

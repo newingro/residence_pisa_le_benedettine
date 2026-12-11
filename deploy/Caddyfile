@@ -1,8 +1,7 @@
 # HTTPS automatico (Let's Encrypt) quando il DNS di SITE_DOMAIN punta al server.
-# Se l'Ateneo fornisce un certificato proprio, sostituire la riga «tls» (vedi docs/note-tecniche.md).
-{
-	email {$ACME_EMAIL}
-}
+# Per ricevere gli avvisi di scadenza aggiungere in testa il blocco globale:  { email referente@dominio }
+# Se l'Ateneo fornisce un certificato proprio, aggiungere nel blocco del dominio:
+#   tls /certs/fullchain.pem /certs/privkey.pem   (e montare i file nel servizio caddy)
 
 {$SITE_DOMAIN} {
 	encode zstd gzip
