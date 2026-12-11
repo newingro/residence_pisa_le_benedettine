@@ -1,0 +1,9 @@
+{% if not hidden %}
+<section class="panel bdt-panel" aria-labelledby="bdt-campaigns">
+  <h2 id="bdt-campaigns">Campagne in preparazione</h2>
+  <p>{{ subscribers }} iscritti confermati.</p>
+  {% if campaigns %}<ul>{% for c in campaigns %}<li><a href="{% url 'newsletter_send' c.pk %}">{{ c.title }}</a> · {{ c.get_status_display }}{% if c.scheduled_at %} · {{ c.scheduled_at|date:"d/m/Y H:i" }}{% endif %}</li>{% endfor %}</ul>
+  {% else %}<p>Nessuna campagna in preparazione.</p>{% endif %}
+  <p><a href="{% url 'wagtailsnippets_newsletter_campaign:list' %}">Tutte le campagne</a></p>
+</section>
+{% endif %}

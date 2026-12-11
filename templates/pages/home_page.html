@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% load wagtailcore_tags site_tags page_tags media_tags %}
+{% block title %}{% if page.seo_title %}{{ page.seo_title }}{% else %}Residence Le Benedettine · La foresteria dell'Università di Pisa{% endif %}{% endblock %}
+{% block body_class %}home{% endblock %}
+{% block content %}
+<section class="hero" aria-labelledby="titolo-home">
+  <div class="container hero-grid">
+    <div class="hero-text">
+      <h1 id="titolo-home">{{ page.hero_title }}</h1>
+      <p class="hero-subtitle">{{ page.hero_subtitle }}</p>
+      <p class="hero-audience">{{ page.hero_audience }}</p>
+      <div class="button-row">
+        {% if page.rooms_page %}<a class="button" href="{% pageurl page.rooms_page %}">Camere e tariffe</a>{% endif %}
+        {% if page.request_page %}<a class="button button--secondary" href="{% pageurl page.request_page %}">Richiedi disponibilità</a>{% endif %}
+      </div>
+    </div>
+    {% if page.hero_image %}
+      {% picture page.hero_image "hero" sizes="(max-width: 800px) 100vw, 58vw" loading="eager" as hero_html %}
+      {% if hero_html %}<figure class="hero-media">{{ hero_html }}</figure>{% endif %}
+    {% endif %}
+  </div>
+</section>
+
+<section class="section section--white" aria-labelledby="titolo-prezzi">
+  <div class="container">
+    <div class="section-head">
+      <h2 id="titolo-prezzi">{{ page.prices_title }}</h2>
+      <p>Tre prezzi per camera: una notte, una settimana, un mese. Bagno privato in tutte le camere.</p>
+    </div>
+    {% include "includes/price_table.html" with table_id="home" %}
+    {% if page.rooms_page %}<p><a class="link-arrow" href="{% pageurl page.rooms_page %}">Foto e dotazioni delle camere {% svg_icon "arrow" %}</a></p>{% endif %}
+  </div>
+</section>
+
+{% if page.body %}
+<div class="section"><div class="container stream">
+  {% for block in page.body %}{% include_block block %}{% endfor %}
+</div></div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% load wagtailcore_tags site_tags %}
+{% block content %}
+<div class="page-header"><div class="container">
+  <h1>{{ page.title }}{% if is_draft_view %} <span class="badge-draft">bozza</span>{% endif %}</h1>
+  {% if page.intro %}<p class="lead">{{ page.intro }}</p>{% endif %}
+</div></div>
+<div class="section"><div class="container">
+  {% if requested %}
+  <div class="success-panel" id="esito" role="status" tabindex="-1">
+    <h2>Controlla la tua email</h2>
+    <p>Se l'indirizzo è valido riceverai un messaggio con il link personale per confermare l'iscrizione. Senza conferma non ti scriveremo.</p>
+  </div>
+  {% endif %}
+  <div class="form-card">
+    {% include "includes/error_summary.html" %}
+    <form method="post" action="{% pageurl page %}" novalidate data-single-submit>
+      {% csrf_token %}
+      <div class="hp-field" aria-hidden="true"><label for="{{ form.website.auto_id }}">{{ form.website.label }}</label>{{ form.website }}</div>
+      {% include "includes/form_field.html" with field=form.email %}
+      {% include "includes/form_field.html" with field=form.consent %}
+      <p class="small muted">Puoi disiscriverti in qualsiasi momento dal collegamento presente in ogni email, senza account. Le richieste di soggiorno non comportano l'iscrizione alla newsletter.</p>
+      <button class="button" type="submit" data-busy-label="Invio in corso…">Iscriviti</button>
+    </form>
+  </div>
+  {% for block in page.body %}{% include_block block %}{% endfor %}
+</div></div>
+{% endblock %}

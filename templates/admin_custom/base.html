@@ -1,0 +1,8 @@
+{% extends "wagtailadmin/base.html" %}
+{% load wagtailadmin_tags %}
+{% block titletag %}{% firstof page_title header_title %}{% endblock %}
+{% block content %}
+  {% firstof page_title header_title as the_title %}
+  {% include "wagtailadmin/shared/header.html" with title=the_title icon=header_icon %}
+  <div class="nice-padding bdt-admin">{% block main %}{% endblock %}</div>
+{% endblock %}

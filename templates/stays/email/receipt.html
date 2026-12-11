@@ -1,0 +1,17 @@
+<!DOCTYPE html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Richiesta ricevuta</title></head>
+<body style="margin:0;background:#fbf8f1;font-family:Arial,Helvetica,sans-serif;color:#1b222b;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#fbf8f1;"><tr><td align="center" style="padding:24px 12px;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;background:#ffffff;border:1px solid #d8d0bf;border-radius:8px;">
+<tr><td style="background:#0b3c78;color:#ffffff;padding:18px 24px;font-family:Georgia,serif;font-size:20px;">Residence Le Benedettine</td></tr>
+<tr><td style="padding:24px;font-size:16px;line-height:1.5;">
+<p style="margin:0 0 12px;">Gentile {{ stay.requester_name }},</p>
+<p style="margin:0 0 12px;">abbiamo ricevuto la tua richiesta di soggiorno.</p>
+<p style="margin:0 0 12px;font-size:18px;"><strong>Riferimento: {{ stay.reference }}</strong></p>
+<p style="margin:0 0 12px;">Arrivo {{ stay.arrival|date:"d/m/Y" }} · Partenza {{ stay.departure|date:"d/m/Y" }}</p>
+<p style="margin:0 0 12px;padding:12px;background:#fff3dc;border-left:4px solid #7a4300;"><strong>Questa email conferma solo la ricezione: non è una conferma di soggiorno.</strong> Il gestore verifica disponibilità e requisiti e ti risponde con un preventivo.</p>
+{% if info %}<p style="margin:0 0 12px;">{{ info.payment_text }}</p>
+<p style="margin:0 0 12px;">Apertura e check-in: <strong>{{ info.checkin_hours }}</strong>. {{ info.night_note }}</p>
+<p style="margin:0;">Informazioni: <a href="mailto:{{ info.operational_email }}" style="color:#0b3c78;">{{ info.operational_email }}</a>{% if stay.kind == "dipartimento" %}<br>Buoni d'ordine via PEC: {{ info.pec }}{% endif %}</p>{% endif %}
+</td></tr>
+<tr><td style="padding:16px 24px;font-size:13px;color:#4a5361;border-top:1px solid #d8d0bf;">Foresteria dell'Università di Pisa{% if info %} · Gestione {{ info.company_name }}{% endif %}</td></tr>
+</table></td></tr></table></body></html>

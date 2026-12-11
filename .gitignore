@@ -1,2 +1,19 @@
 # Materiale con dati della cliente: non va nel repository pubblico
 docs/privato/
+
+# Asset forniti dalla cliente: origine e licenze da verificare, restano fuori dal repository
+assets-forniti/
+
+# Ambiente locale
+.venv/
+.tools/
+.env
+*.pyc
+__pycache__/
+/var/
+/media/
+/staticfiles/
+/backups/
+.pytest_cache/
+node_modules/
+e2e/output/

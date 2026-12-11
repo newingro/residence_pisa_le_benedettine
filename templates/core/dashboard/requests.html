@@ -1,0 +1,12 @@
+{% if not hidden %}
+<section class="panel bdt-panel" aria-labelledby="bdt-requests">
+  <h2 id="bdt-requests">Richieste da leggere <span class="w-status{% if new_count %} w-status--primary{% endif %}">{{ new_count }} nuove</span></h2>
+  {% if email_problems %}<p class="help-block help-warning">{{ email_problems }} email con errore o esito incerto: <a href="{% url 'coda_email:index' %}?status=fallito">verifica la coda email</a>.</p>{% endif %}
+  {% if latest %}
+  <table class="listing"><thead><tr><th>Riferimento</th><th>Richiedente</th><th>Date</th><th>Stato</th></tr></thead><tbody>
+    {% for r in latest %}<tr><td><a href="{% url 'stays_detail' r.pk %}">{{ r.reference }}</a></td><td>{{ r.requester_name }}{% if r.kind == "dipartimento" %} · {{ r.department }}{% endif %}</td><td>{{ r.arrival|date:"d/m/Y" }} → {{ r.departure|date:"d/m/Y" }}</td><td>{{ r.get_status_display }}</td></tr>{% endfor %}
+  </tbody></table>
+  {% else %}<p>Nessuna richiesta aperta.</p>{% endif %}
+  <p><a href="{% url 'richieste:index' %}">Tutte le richieste</a></p>
+</section>
+{% endif %}

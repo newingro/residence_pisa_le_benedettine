@@ -1,0 +1,9 @@
+{% autoescape off %}RESIDENCE LE BENEDETTINE
+{{ campaign.preheader }}
+
+{% for part in text_parts %}{{ part }}
+
+{% endfor %}--
+Ricevi questa email perché hai confermato l'iscrizione alla newsletter.
+Disiscriviti in qualsiasi momento: {{ unsubscribe_url }}
+{% endautoescape %}

@@ -1,0 +1,8 @@
+{
+  "name": "benedettine-e2e",
+  "private": true,
+  "description": "Verifiche end-to-end e di accessibilità (Playwright + axe-core)",
+  "dependencies": {
+    "axe-core": "4.10.3"
+  }
+}

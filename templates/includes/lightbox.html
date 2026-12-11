@@ -1,0 +1,15 @@
+{% load site_tags %}
+<dialog class="lightbox" data-lightbox aria-label="Visualizzatore foto">
+  <div class="lightbox-inner">
+    <div class="lightbox-bar">
+      <span class="counter" data-lightbox-counter aria-live="polite"></span>
+      <div class="nav-buttons">
+        <button type="button" data-lightbox-prev>{% svg_icon "chevron-left" %}<span>Precedente</span></button>
+        <button type="button" data-lightbox-next><span>Successiva</span>{% svg_icon "chevron-right" %}</button>
+        <button type="button" data-lightbox-close>{% svg_icon "close" %}<span>Chiudi</span></button>
+      </div>
+    </div>
+    <img data-lightbox-img alt="">
+    <p class="lightbox-caption" data-lightbox-caption></p>
+  </div>
+</dialog>

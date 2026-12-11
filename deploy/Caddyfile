@@ -1,0 +1,16 @@
+# HTTPS automatico (Let's Encrypt) quando il DNS di SITE_DOMAIN punta al server.
+# Per ricevere gli avvisi di scadenza aggiungere in testa il blocco globale:  { email referente@dominio }
+# Se l'Ateneo fornisce un certificato proprio, aggiungere nel blocco del dominio:
+#   tls /certs/fullchain.pem /certs/privkey.pem   (e montare i file nel servizio caddy)
+
+{$SITE_DOMAIN} {
+	encode zstd gzip
+	request_body {
+		max_size 30MB
+	}
+	header {
+		-Server
+		Strict-Transport-Security "max-age=31536000"
+	}
+	reverse_proxy web:8000
+}
