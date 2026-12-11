@@ -5,8 +5,9 @@ cd "$(dirname "$0")/.."
 source .venv/bin/activate
 source e2e/env.sh
 export E2E_SECRETS_FILE="${E2E_SECRETS_FILE:-$(mktemp)}"
-dropdb --if-exists -h localhost -U benedettine benedettine_e2e 2>/dev/null || true
-createdb -h localhost -U benedettine benedettine_e2e
+ADMIN_URL="${DATABASE_URL%/*}/postgres"
+psql "$ADMIN_URL" -qc "DROP DATABASE IF EXISTS benedettine_e2e" >/dev/null
+psql "$ADMIN_URL" -qc "CREATE DATABASE benedettine_e2e" >/dev/null
 rm -rf var/e2e-media
 python manage.py migrate -v0
 python manage.py seed_anteprima --port 8001 -v0 > /dev/null
