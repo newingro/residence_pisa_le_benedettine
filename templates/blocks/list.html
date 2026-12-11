@@ -1,0 +1,1 @@
+{% load site_tags %}<div class="prose">{% if value.style == "ol" %}<ol>{% for item in value.items %}<li>{% tokens item %}</li>{% endfor %}</ol>{% else %}<ul>{% for item in value.items %}<li>{% tokens item %}</li>{% endfor %}</ul>{% endif %}</div>

@@ -1,0 +1,17 @@
+# HTTPS automatico (Let's Encrypt) quando il DNS di SITE_DOMAIN punta al server.
+# Se l'Ateneo fornisce un certificato proprio, sostituire la riga «tls» (vedi docs/note-tecniche.md).
+{
+	email {$ACME_EMAIL}
+}
+
+{$SITE_DOMAIN} {
+	encode zstd gzip
+	request_body {
+		max_size 30MB
+	}
+	header {
+		-Server
+		Strict-Transport-Security "max-age=31536000"
+	}
+	reverse_proxy web:8000
+}

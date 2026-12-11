@@ -1,0 +1,19 @@
+<!DOCTYPE html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>{{ campaign.subject }}</title></head>
+<body style="margin:0;padding:0;background:#fbf8f1;font-family:Arial,Helvetica,sans-serif;color:#1b222b;">
+<div style="display:none;max-height:0;overflow:hidden;opacity:0;">{{ campaign.preheader }}</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#fbf8f1;"><tr><td align="center" style="padding:24px 12px;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;background:#ffffff;border:1px solid #d8d0bf;border-radius:8px;">
+<tr><td style="background:#0b3c78;color:#ffffff;padding:18px 24px;font-family:Georgia,serif;font-size:20px;">Residence Le Benedettine</td></tr>
+{% for b in blocks %}
+<tr><td style="padding:{% if forloop.first %}24px{% else %}8px{% endif %} 24px 8px;font-size:16px;line-height:1.55;">
+{% if b.type == "heading" %}<h2 style="margin:8px 0;font-family:Georgia,serif;font-size:22px;color:#072a56;">{{ b.text }}</h2>
+{% elif b.type == "paragraph" %}<div style="margin:0;">{{ b.html|safe }}</div>
+{% elif b.type == "image" %}<img src="{{ b.url }}" alt="{{ b.alt }}" width="{{ b.width }}" style="display:block;width:100%;max-width:{{ b.width }}px;height:auto;border-radius:6px;">{% if b.caption %}<p style="margin:6px 0 0;font-size:13px;color:#4a5361;">{{ b.caption }}</p>{% endif %}
+{% elif b.type == "button" %}<a href="{{ b.url }}" style="display:inline-block;background:#0b3c78;color:#ffffff;text-decoration:none;font-weight:bold;padding:12px 20px;border-radius:6px;">{{ b.label }}</a>
+{% endif %}
+</td></tr>
+{% endfor %}
+<tr><td style="padding:20px 24px;font-size:13px;line-height:1.5;color:#4a5361;border-top:1px solid #d8d0bf;">
+Ricevi questa email perché hai confermato l'iscrizione alla newsletter del Residence Le Benedettine.<br>
+<a href="{{ unsubscribe_url }}" style="color:#0b3c78;">Disiscriviti</a> in qualsiasi momento, senza account.
+</td></tr></table></td></tr></table></body></html>

@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Newsletter · Residence Le Benedettine{% endblock %}
+{% block content %}
+<div class="section"><div class="container prose">
+  {% if ok %}
+  <div class="success-panel" role="status"><h1>Iscrizione confermata</h1><p>Grazie: riceverai la newsletter del Residence Le Benedettine. Ogni email contiene il collegamento per disiscriverti.</p></div>
+  {% else %}
+  <h1>Collegamento non valido o scaduto</h1>
+  <p>Il collegamento di conferma è scaduto o è già stato usato. Puoi ripetere l'iscrizione dalla pagina newsletter.</p>
+  {% endif %}
+  <p><a href="/">Torna alla home</a></p>
+</div></div>
+{% endblock %}

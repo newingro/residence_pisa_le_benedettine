@@ -1,0 +1,12 @@
+{% autoescape off %}Ciao {{ invitation.first_name }},
+
+sei stato invitato al gestionale del sito del Residence Le Benedettine con il ruolo:
+{{ invitation.get_role_display }}{% if invitation.can_send_newsletter %} · con permesso di invio newsletter{% endif %}.
+
+Per attivare il tuo account nominativo scegli una password da questo collegamento personale
+(valido {{ days }} giorni, utilizzabile una sola volta):
+{{ link }}
+
+Dopo l'attivazione ti verrà proposta la verifica in due passaggi con un'app autenticatrice.
+Se non aspettavi questo invito, ignora l'email.
+{% endautoescape %}

@@ -1,0 +1,15 @@
+{% extends "admin_custom/base.html" %}
+{% block main %}
+<p>Impostazione generale: <strong>{{ global_status }}</strong>. <a href="{{ settings_url }}">Modifica l'obbligo 2FA</a> (operazione registrata).</p>
+<table class="listing">
+  <thead><tr><th>Persona</th><th>Email</th><th>Ruoli</th><th>Stato 2FA</th><th>Ultimo accesso</th><th></th></tr></thead>
+  <tbody>
+  {% for r in rows %}
+    <tr><td>{{ r.user.get_full_name|default:"—" }}</td><td>{{ r.user.email }}</td><td>{{ r.groups|default:"—" }}</td>
+      <td><span class="w-status{% if r.active %} w-status--primary{% endif %}">{{ r.status }}</span></td>
+      <td>{{ r.user.last_login|date:"d/m/Y H:i"|default:"mai" }}</td>
+      <td>{% if can_reset and r.active and r.user != request.user %}<a class="button button-small button-secondary" href="{% url 'reset_2fa' r.user.pk %}">Reimposta 2FA</a>{% endif %}</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

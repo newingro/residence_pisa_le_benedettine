@@ -1,0 +1,1 @@
+{% load wagtailcore_tags site_tags %}<div class="callout{% if value.tone == 'warning' %} callout--warning{% endif %} prose">{% if value.title %}<h2>{{ value.title }}</h2>{% endif %}{% tokens value.text|richtext %}</div>

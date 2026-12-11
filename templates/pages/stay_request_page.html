@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% load wagtailcore_tags site_tags %}
+{% block content %}
+<div class="page-header">
+  <div class="container">
+    <h1>{{ page.title }}{% if is_draft_view %} <span class="badge-draft">bozza</span>{% endif %}</h1>
+    {% if page.intro %}<p class="lead">{% tokens page.intro %}</p>{% endif %}
+  </div>
+</div>
+<div class="section">
+  <div class="container">
+    {% if sent_reference %}
+    <div class="success-panel" id="esito" role="status" tabindex="-1">
+      <h2>Richiesta ricevuta</h2>
+      <p>Riferimento: <span class="reference">{{ sent_reference }}</span></p>
+      <p><strong>Questa non è ancora una conferma di soggiorno.</strong> Il gestore verifica disponibilità e requisiti e risponde via email con un preventivo. Ti abbiamo inviato una ricevuta all'indirizzo indicato.</p>
+      {% if page.thank_you_text %}{% tokens page.thank_you_text|richtext %}{% endif %}
+      {% if site_info %}<p>Apertura e check-in: <strong>{{ site_info.checkin_hours }}</strong>. {{ site_info.night_note }}</p>{% endif %}
+    </div>
+    {% endif %}
+    <div class="form-layout">
+      <div>
+        {% for block in page.body %}{% include_block block %}{% endfor %}
+        <div class="form-card" id="modulo">
+          <h2>{{ page.form_title }}</h2>
+          <p class="muted small">Tutti i campi sono obbligatori, salvo quelli indicati come facoltativi.</p>
+          {% include "includes/error_summary.html" %}
+          <form method="post" action="{% pageurl page %}" novalidate data-single-submit>
+            {% csrf_token %}
+            {% for hidden in form.hidden_fields %}{{ hidden }}{% endfor %}
+            <div class="hp-field" aria-hidden="true"><label for="{{ form.website.auto_id }}">{{ form.website.label }}</label>{{ form.website }}</div>
+            {% if page.kind == "dipartimento" %}
+              {% include "includes/form_field.html" with field=form.department %}
+              <div class="field-row">
+                <div>{% include "includes/form_field.html" with field=form.contact_name %}</div>
+                <div>{% include "includes/form_field.html" with field=form.email %}</div>
+              </div>
+              <div class="field-row">
+                <div>{% include "includes/form_field.html" with field=form.arrival %}</div>
+                <div>{% include "includes/form_field.html" with field=form.departure %}</div>
+              </div>
+              <div class="field-row">
+                <div>{% include "includes/form_field.html" with field=form.guests %}</div>
+                <div>{% include "includes/form_field.html" with field=form.rooms %}</div>
+              </div>
+              {% include "includes/form_field.html" with field=form.preferences %}
+              {% include "includes/form_field.html" with field=form.notes %}
+              {% include "includes/form_field.html" with field=form.eligibility %}
+            {% else %}
+              {% include "includes/form_field.html" with field=form.full_name %}
+              {% include "includes/form_field.html" with field=form.email %}
+              {% include "includes/form_field.html" with field=form.category %}
+              {% include "includes/form_field.html" with field=form.affiliation %}
+              <div class="field-row">
+                <div>{% include "includes/form_field.html" with field=form.arrival %}</div>
+                <div>{% include "includes/form_field.html" with field=form.departure %}</div>
+              </div>
+              {% include "includes/form_field.html" with field=form.preferred_room %}
+              {% include "includes/form_field.html" with field=form.notes %}
+            {% endif %}
+            {% if page.privacy_text %}<div class="small muted">{{ page.privacy_text|richtext }}</div>{% endif %}
+            {% include "includes/form_field.html" with field=form.privacy %}
+            <button class="button" type="submit" data-busy-label="Invio in corso…">Invia la richiesta</button>
+          </form>
+        </div>
+      </div>
+      <aside class="form-aside" aria-label="Informazioni utili">
+        {% if site_info %}
+        <div class="hours-box">
+          {% svg_icon "clock" %}
+          <div><p>Apertura e check-in</p><p class="hours">{{ site_info.checkin_hours }}</p><p class="small muted">{{ site_info.night_note }}</p></div>
+        </div>
+        <div class="card"><h2 class="h3">Pagamento</h2><p>{{ site_info.payment_text }}</p><p class="small muted">Il modulo raccoglie solo la richiesta: non chiede dati di carte e non addebita importi.</p></div>
+        {% if page.kind == "dipartimento" %}
+        <div class="card"><h2 class="h3">Buono d'ordine</h2><p>Dopo il preventivo, invia il buono d'ordine via PEC a:</p><p class="pec-address" id="pec-aside">{{ site_info.pec }}</p></div>
+        {% endif %}
+        {% endif %}
+      </aside>
+    </div>
+  </div>
+</div>
+{% endblock %}

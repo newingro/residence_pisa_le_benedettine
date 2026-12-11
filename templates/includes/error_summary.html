@@ -1,0 +1,10 @@
+{% if form.errors %}
+<div class="error-summary" role="alert" tabindex="-1" data-error-summary aria-labelledby="titolo-errori">
+  <h2 id="titolo-errori">La richiesta non è stata inviata: {{ form.errors|length }} {% if form.errors|length == 1 %}campo da correggere{% else %}campi da correggere{% endif %}</h2>
+  <ul>
+    {% for error in form.non_field_errors %}<li>{{ error }}</li>{% endfor %}
+    {% for field in form %}{% if field.errors and not field.is_hidden %}<li><a href="#{{ field.auto_id }}">{{ field.label }}: {{ field.errors.0 }}</a></li>{% endif %}{% endfor %}
+    {% for field in form.hidden_fields %}{% for e in field.errors %}<li>{{ e }}</li>{% endfor %}{% endfor %}
+  </ul>
+</div>
+{% endif %}

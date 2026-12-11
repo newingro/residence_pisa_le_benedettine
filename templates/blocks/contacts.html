@@ -1,0 +1,31 @@
+{% load site_tags %}{% if site_info %}
+<section>
+  {% if value.title %}<h2>{{ value.title }}</h2>{% endif %}
+  <div class="contacts-grid">
+    {% if value.show_reception %}
+    <div class="contact-card">
+      <h3>{% svg_icon "clock" %}Reception</h3>
+      <p>Apertura e check-in <strong>{{ site_info.checkin_hours }}</strong></p>
+      {% if site_info.night_note %}<p class="small muted">{{ site_info.night_note }}</p>{% endif %}
+      {% if site_info.reception_phone %}<p>Telefono: <a href="{{ site_info.reception_phone_href }}">{{ site_info.reception_phone }}</a></p>{% endif %}
+      <p>{{ site_info.full_address }}</p>
+    </div>
+    {% endif %}
+    {% if value.show_admin %}
+    <div class="contact-card">
+      <h3>{% svg_icon "mail" %}Amministrazione e richieste</h3>
+      <p>Email: <a href="mailto:{{ site_info.operational_email }}">{{ site_info.operational_email }}</a></p>
+      {% if site_info.company_phone %}<p>Telefono: <a href="{{ site_info.company_phone_href }}">{{ site_info.company_phone }}</a></p>{% endif %}
+      <p class="small muted">Preventivi, informazioni su tariffe e pagamenti.</p>
+    </div>
+    {% endif %}
+    {% if value.show_orders %}
+    <div class="contact-card">
+      <h3>{% svg_icon "doc" %}Buoni d'ordine (PEC)</h3>
+      <p class="pec-address">{{ site_info.pec }}</p>
+      <p class="small muted">Per dipartimenti e strutture dell'Università di Pisa. La PEC è unica: vale anche per le comunicazioni formali.</p>
+    </div>
+    {% endif %}
+  </div>
+</section>
+{% endif %}

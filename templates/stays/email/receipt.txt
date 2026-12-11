@@ -1,0 +1,19 @@
+{% autoescape off %}Gentile {{ stay.requester_name }},
+
+abbiamo ricevuto la tua richiesta di soggiorno al Residence Le Benedettine.
+
+Riferimento: {{ stay.reference }}
+Arrivo: {{ stay.arrival|date:"d/m/Y" }} · Partenza: {{ stay.departure|date:"d/m/Y" }}
+
+Questa email conferma solo la ricezione della richiesta: NON è una conferma di soggiorno.
+Il gestore verifica disponibilità e requisiti e ti risponde con un preventivo.
+{% if info %}
+{{ info.payment_text }}
+Apertura e check-in: {{ info.checkin_hours }}. {{ info.night_note }}
+
+Per informazioni: {{ info.operational_email }}{% if stay.kind == "dipartimento" %}
+Buoni d'ordine via PEC: {{ info.pec }}{% endif %}
+{% endif %}
+Residence Le Benedettine · Foresteria dell'Università di Pisa
+{% if info %}Gestione: {{ info.company_name }}{% endif %}
+{% endautoescape %}

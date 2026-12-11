@@ -1,0 +1,9 @@
+{% load page_tags %}{% price_snapshot as snapshot %}{% published_rooms as rooms %}{% page_url_by_type "request" "individuale" as request_url %}
+<section aria-labelledby="titolo-camere">
+  {% if value.title %}<h2 id="titolo-camere">{{ value.title }}</h2>{% endif %}
+  {% if value.intro %}<p class="lead">{{ value.intro }}</p>{% endif %}
+  {% if snapshot.is_draft_preview %}<p><span class="badge-draft">prezzi dal listino in bozza</span></p>{% endif %}
+  <ul class="room-grid">
+    {% for room in rooms %}<li>{% include "includes/room_card.html" %}</li>{% endfor %}
+  </ul>
+</section>

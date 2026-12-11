@@ -1,0 +1,29 @@
+{% load site_tags page_tags %}{% price_snapshot as snapshot %}{% published_rooms as rooms %}
+{% if snapshot.has_prices %}
+<table class="price-table" role="table" id="tariffe-{{ table_id|default:'tabella' }}">
+  <caption>Prezzi per camera in euro{% if snapshot.is_draft_preview %} <span class="badge-draft">listino in bozza</span>{% endif %}</caption>
+  <thead role="rowgroup">
+    <tr role="row">
+      <th scope="col" role="columnheader">Tipologia</th>
+      <th scope="col" role="columnheader" class="num">Notte</th>
+      <th scope="col" role="columnheader" class="num">Settimana</th>
+      <th scope="col" role="columnheader" class="num">Mese</th>
+    </tr>
+  </thead>
+  <tbody role="rowgroup">
+    {% for room in rooms %}{% with rates=snapshot|room_rates:room %}
+    <tr role="row">
+      <th scope="row" role="rowheader"><span class="room-name">{{ room.name }}</span><span class="room-meta">{{ room.occupancy_label }} · bagno privato{% if room.kitchenette %} · angolo cottura{% endif %}</span></th>
+      {% for code, label, cents in rates.rates %}
+      <td role="cell" class="amount" data-duration="{{ code }}"><span class="cell-label" aria-hidden="true">{{ label }}</span><span class="value">{{ cents|euro }}</span></td>
+      {% endfor %}
+    </tr>
+    {% endwith %}{% endfor %}
+  </tbody>
+</table>
+{% if snapshot.public_note %}<p class="price-note">{{ snapshot.public_note }}</p>{% endif %}
+{% else %}
+<div class="prices-missing" role="status">
+  <p><strong>Tariffe in aggiornamento.</strong> Il nuovo listino è in fase di conferma. Per un preventivo invia una richiesta di disponibilità{% if site_info %} o scrivi a <a href="mailto:{{ site_info.operational_email }}">{{ site_info.operational_email }}</a>{% endif %}.</p>
+</div>
+{% endif %}

@@ -1,0 +1,36 @@
+{% extends "admin_custom/base.html" %}
+{% load site_tags %}
+{% block main %}
+<p><a href="{% url 'rates_detail' price_list.pk %}">← Torna al listino</a></p>
+<p><strong>{{ price_list.name }}</strong> · {{ price_list.period_display }} · ribasso {{ price_list.discount_display }}</p>
+
+{% if plan.errors %}<div class="help-block help-critical"><p><strong>Pubblicazione non possibile:</strong></p><ul>{% for e in plan.errors %}<li>{{ e }}</li>{% endfor %}</ul></div>{% endif %}
+{% for w in plan.warnings %}<p class="help-block help-warning">{{ w }}</p>{% endfor %}
+{% for other, new_end in plan.to_close %}<p class="help-block help-info">Il listino «{{ other.name }}» ({{ other.period_display }}) verrà chiuso il {{ new_end|date:"d/m/Y" }}, così i periodi non si sovrappongono.</p>{% endfor %}
+
+<h2>Confronto prima/dopo (prezzi pubblici al {{ price_list.valid_from|date:"d/m/Y" }})</h2>
+<table class="listing bdt-compare">
+  <thead><tr><th scope="col">Tipologia</th><th scope="col">Durata</th><th scope="col">Prima</th><th scope="col">Dopo</th><th scope="col">Differenza</th></tr></thead>
+  <tbody>
+  {% for row in comparison.rows %}{% for c in row.cells %}
+    <tr{% if c.changed %} class="bdt-changed"{% endif %}>
+      {% if forloop.first %}<th scope="row" rowspan="{{ row.cells|length }}">{{ row.room.name }}</th>{% endif %}
+      <td>{{ c.duration }}</td>
+      <td>{% if c.old is not None %}{{ c.old|euro }}{% else %}—{% endif %}</td>
+      <td><strong>{{ c.new|euro }}</strong></td>
+      <td>{% if c.delta is not None %}{% if c.delta > 0 %}+{% endif %}{{ c.delta|euro }}{% else %}nuovo{% endif %}</td>
+    </tr>
+  {% endfor %}{% endfor %}
+  </tbody>
+</table>
+
+{% if can_publish %}
+<form method="post" class="bdt-confirm">
+  {% csrf_token %}
+  <input type="hidden" name="version" value="{{ price_list.version }}">
+  <p><label><input type="checkbox" name="close_previous" value="1" {% if close_previous %}checked{% endif %}> Chiudi automaticamente il listino in vigore il giorno prima della decorrenza</label></p>
+  <p><label><input type="checkbox" name="confirm" value="1" required> Confermo: {% if scheduled %}programma il listino dal {{ price_list.valid_from|date:"d/m/Y" }}{% else %}pubblica il listino da oggi{% endif %}. Il sito leggerà questi prezzi da quella data.</label></p>
+  <button class="button" type="submit">{% if scheduled %}Programma la variazione{% else %}Pubblica ora{% endif %}</button>
+</form>
+{% elif not plan.errors %}<p class="help-block help-warning">Non hai il permesso di pubblicare listini.</p>{% endif %}
+{% endblock %}

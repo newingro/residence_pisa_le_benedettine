@@ -1,0 +1,18 @@
+{% extends "accounts/_auth_base.html" %}
+{% load wagtailadmin_tags %}
+{% block titletag %}Attiva la verifica in due passaggi{% endblock %}
+{% block heading %}Attiva la verifica in due passaggi{% endblock %}
+{% block body %}
+{% if enforced %}<p><strong>Per il personale la verifica in due passaggi è obbligatoria.</strong> Finché non è configurata puoi solo completare questa procedura o uscire.</p>{% endif %}
+<ol>
+  <li>Installa un'app autenticatrice (es. Google Authenticator, Microsoft Authenticator, FreeOTP, Aegis).</li>
+  <li>Inquadra il codice QR. In alternativa inserisci a mano la chiave qui sotto.</li>
+  <li>Scrivi il codice di 6 cifre mostrato dall'app per confermare.</li>
+</ol>
+<div class="bdt-qr" role="img" aria-label="Codice QR per configurare l'app autenticatrice">{{ qr_svg|safe }}</div>
+<p>Chiave per l'inserimento manuale: <span class="bdt-secret">{{ secret_b32 }}</span></p>
+<form method="post" class="login-form" novalidate>{% csrf_token %}<input type="hidden" name="next" value="{{ next }}">
+  {% formattedfield form.code %}
+  <footer class="form-actions"><button type="submit" class="button">Conferma e attiva</button></footer>
+</form>
+{% endblock %}

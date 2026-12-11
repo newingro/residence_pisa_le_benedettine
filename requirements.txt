@@ -1,0 +1,9 @@
+# Dipendenze di esecuzione (versioni verificate in anteprima, dicembre 2026)
+Django==6.1.4
+wagtail==8.1.1
+psycopg[binary]==3.3.10
+django-otp==1.8.1
+qrcode==8.2
+pillow==13.0.0
+gunicorn==27.0.1
+whitenoise==6.12.0

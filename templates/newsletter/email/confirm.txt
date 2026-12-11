@@ -1,0 +1,9 @@
+{% autoescape off %}Hai chiesto di iscriverti alla newsletter del Residence Le Benedettine.
+
+Per confermare apri questo collegamento personale (valido 7 giorni):
+{{ link }}
+
+Se non sei stato tu, ignora questa email: senza conferma non riceverai nulla.
+
+Informativa: {{ privacy_version }}
+{% endautoescape %}

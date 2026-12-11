@@ -1,0 +1,19 @@
+{% extends "wagtailimages/images/edit.html" %}
+{% load wagtailimages_tags %}
+{% block stats %}
+  {{ block.super }}
+  <div class="bdt-rights">
+    <h2 class="w-label-3">Diritti e pubblicazione</h2>
+    <p><span class="w-status{% if image.is_public %} w-status--primary{% endif %}">{{ image.get_publication_status_display }}</span></p>
+    {% if not image.is_public %}<p class="help">Il file non è raggiungibile dal sito pubblico: compare solo nel gestionale e nell'anteprima bozze.</p>{% endif %}
+    {% if image.width < 1600 and image.subject != "marchio" %}<p class="help help-warning">Risoluzione {{ image.width }}×{{ image.height }}: adatta a schede e gallerie, bassa per la copertina.</p>{% endif %}
+    <p class="help">Per sostituire la foto ovunque (sito, schede, gallerie) carica un nuovo file qui con «Cambia immagine»: riferimenti e associazioni restano invariati.</p>
+  </div>
+  <h2 class="w-label-3">Anteprima dei ritagli (punto focale)</h2>
+  <div class="bdt-crops">
+    <figure>{% image image fill-480x270-c60 %}<figcaption>Copertina desktop 16:9</figcaption></figure>
+    <figure>{% image image fill-360x270-c60 %}<figcaption>Copertina telefono 4:3</figcaption></figure>
+    <figure>{% image image fill-320x240-c50 %}<figcaption>Scheda camera 4:3</figcaption></figure>
+    <figure>{% image image fill-240x240-c50 %}<figcaption>Galleria quadrata</figcaption></figure>
+  </div>
+{% endblock %}

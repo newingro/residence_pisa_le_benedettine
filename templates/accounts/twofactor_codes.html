@@ -1,0 +1,9 @@
+{% extends "accounts/_auth_base.html" %}
+{% block titletag %}Codici di recupero{% endblock %}
+{% block heading %}Codici di recupero{% endblock %}
+{% block body %}
+{% if first_time %}<p><strong>Verifica in due passaggi attiva su questo account.</strong></p>{% endif %}
+<p>Conserva questi codici in un luogo sicuro (non nel telefono che usi per l'app). Ogni codice si usa una sola volta e serve se perdi il telefono. Non verranno mostrati di nuovo.</p>
+<ul class="bdt-codes">{% for c in codes %}<li>{{ c }}</li>{% endfor %}</ul>
+<p><a class="button" href="{{ next }}">Ho salvato i codici: continua</a></p>
+{% endblock %}

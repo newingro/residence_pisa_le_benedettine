@@ -1,0 +1,12 @@
+{% extends "admin_custom/base.html" %}
+{% load static %}
+{% block main %}
+<p class="help">Ogni listino contiene i 12 importi (4 tipologie × notte, settimana, mese) e un ribasso unico. I prezzi pubblici si ricalcolano sempre dal prezzo base: salvare o ripubblicare non applica il ribasso due volte. Date nel fuso Europe/Rome.</p>
+{% if can_add %}<form method="post" action="{% url 'rates_new' %}" class="bdt-inline">{% csrf_token %}<button class="button" type="submit">Nuovo listino (copia del listino in vigore)</button></form>{% endif %}
+{% with g=groups %}
+  {% include "rates/admin/_group.html" with title="In vigore oggi" lists=g.in_vigore empty="Nessun listino pubblicato è in vigore oggi: il sito mostra «Tariffe in aggiornamento»." %}
+  {% include "rates/admin/_group.html" with title="Programmati" lists=g.programmati empty="Nessuna variazione programmata." %}
+  {% include "rates/admin/_group.html" with title="Bozze" lists=g.bozze empty="Nessuna bozza." %}
+  {% include "rates/admin/_group.html" with title="Storico" lists=g.storico empty="Nessun listino concluso o ritirato." %}
+{% endwith %}
+{% endblock %}

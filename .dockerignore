@@ -1,0 +1,12 @@
+.git
+.venv
+.tools
+.env
+var
+backups
+staticfiles
+assets-forniti
+docs/privato
+e2e/node_modules
+e2e/output
+**/__pycache__

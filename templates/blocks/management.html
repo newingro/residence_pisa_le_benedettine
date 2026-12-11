@@ -1,0 +1,10 @@
+{% load wagtailcore_tags site_tags %}
+<section class="card" aria-labelledby="gestione-{{ block.id|default:'box' }}">
+  <h2 id="gestione-{{ block.id|default:'box' }}">{{ value.title }}</h2>
+  <div class="prose">{% tokens value.text|richtext %}</div>
+  {% if site_info %}
+  <p><strong>{{ site_info.company_name }}</strong> · Sede legale {{ site_info.company_address }} · C.F. e P.IVA {{ site_info.company_vat }}</p>
+  <p><a class="link-arrow" href="{{ site_info.company_website }}" rel="noopener">Sito di {{ site_info.company_name }}<span class="visually-hidden"> (sito esterno)</span>{% svg_icon "external" %}</a></p>
+  {% if site_info.gender_equality_text %}<p class="small">{{ site_info.gender_equality_text }}{% if site_info.gender_equality_url %} <a href="{{ site_info.gender_equality_url }}" rel="noopener">Documento di certificazione di Copma scpa (PDF)<span class="visually-hidden">, sito esterno</span></a>{% endif %}</p>{% endif %}
+  {% endif %}
+</section>
