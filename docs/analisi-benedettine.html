@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Analisi sito Le Benedettine</title>
+<meta name="claude:search" content="Documento di analisi del sito di una foresteria universitaria a Pisa e proposta per un nuovo sistema di gestione di contenuti, camere, prezzi e sconti. Si legge come una relazione di rilievo e progetto: schema a sezione dell'edificio, grafico degli scalini di prezzo, simulatore del motore prezzi, tabelle di stato e roadmap. Simile a un audit tecnico o a una proposta di progetto web.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a document to read, conclusion first, every fact kept
+   IDEA an architect's survey and restoration report: what stands, what is restored, what is added
+   PICTURE a building section of the system: kept floor, new floor, foundations, annex next door
+   COLOUR white ground, black ink, concrete planes, safety yellow only on the critical element
+   TYPE Hanken Grotesk 500 for titles, Hanken Grotesk 400 for text
+   LAYOUT laptop: title and conclusion across the top, section drawing full width below; phone: title, conclusion, drawing */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1a1a19);--ink:light-dark(#111,#ececea);--mut:light-dark(#55554f,#a9a9a2);--con:light-dark(#d8d8d4,#33332f);--con2:light-dark(#ececea,#262624);--line:light-dark(#111,#d6d6d0);--rule:light-dark(#c9c9c4,#45453f);--y:#ffe600}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,64px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.in{max-width:1240px;margin:0 auto}
+h1,h2,h3{font-weight:500;letter-spacing:-.02em;line-height:1.05;text-wrap:balance;margin:0}
+h1{font-size:clamp(32px,4.4vw,52px)}
+h2{font-size:clamp(26px,3vw,36px);margin-bottom:18px}
+h3{font-size:19px;line-height:1.2;margin-bottom:6px}
+p{margin:0 0 12px;max-width:68ch}
+a{color:inherit}
+.mut{color:var(--mut)}
+.small{font-size:14px}
+.top{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:24px 48px;align-items:end}
+.top .note{font-size:14px;color:var(--mut);margin-bottom:14px}
+.lead{font-size:18px}
+.figs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:16px;border-top:1px solid var(--line);padding-top:12px}
+.figs b{display:block;font-size:clamp(26px,3vw,34px);font-weight:500;line-height:1;white-space:nowrap}
+.figs span{font-size:14px;color:var(--mut);display:block;margin-top:6px}
+.sec{margin:28px 0 0;display:grid;grid-template-columns:minmax(0,1fr) 56px 220px;gap:0}
+.bld{display:grid;gap:0}
+.roof{display:block;width:100%;height:46px}
+.roof path{fill:none;stroke:var(--line);stroke-width:1.5}
+.floor{display:grid;grid-template-columns:200px minmax(0,1fr);border:1.5px solid var(--line);border-top:0}
+.floor:first-of-type{border-top:1.5px solid var(--line)}
+.fl{padding:12px 14px;border-right:1.5px solid var(--line);font-size:14px}
+.fl b{display:block;font-size:16px;font-weight:700}
+.rooms{display:flex;flex-wrap:wrap;gap:8px;padding:12px}
+.rm{border:1px solid var(--line);padding:6px 10px;font-size:14px;background:var(--bg)}
+.new{background:repeating-linear-gradient(45deg,color-mix(in srgb,var(--line) 30%,transparent) 0 1px,transparent 1px 8px)}
+.keep{background:var(--con)}
+.base{background:var(--con2)}
+.crit{background:var(--y);color:#111;border-color:#111;font-weight:500}
+.ground{height:18px;border:1.5px solid var(--line);border-top:0;background:repeating-linear-gradient(-45deg,var(--line) 0 1.5px,transparent 1.5px 6px)}
+.link{display:flex;align-items:center;justify-content:center;position:relative}
+.link::before{content:"";position:absolute;left:0;right:0;top:50%;border-top:1.5px dashed var(--line)}
+.link span{position:relative;background:var(--bg);font-size:13px;padding:2px 4px}
+.annex{border:1.5px dashed var(--line);padding:14px;align-self:stretch;margin-top:46px;font-size:14px;display:flex;flex-direction:column;gap:8px}
+.annex b{font-size:16px}
+.legend{display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:14px;font-size:14px;color:var(--mut)}
+.legend i{display:inline-block;width:22px;height:14px;border:1px solid var(--line);vertical-align:-2px;margin-right:6px}
+nav.scroll{display:flex;gap:4px 20px;overflow-x:auto;white-space:nowrap;padding:12px max(5vw,16px);border-block:1px solid var(--line);background:var(--bg);font-size:15px}
+nav.scroll a{flex:none;text-decoration:none;padding:6px 0}
+nav.scroll a:hover,nav.scroll a:focus-visible{text-decoration:underline}
+@media(min-width:900px){nav.scroll{position:sticky;top:0;z-index:5}}
+.alt{background:var(--con2)}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 48px}
+.lst{display:grid;gap:28px}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+ul.l{margin:0;padding-left:18px}
+ul.l li{margin-bottom:6px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:10px 12px 10px 0;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-weight:700;border-bottom:1.5px solid var(--line);font-size:14px}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.scroll{overflow-x:auto}
+.chip{display:inline-block;font-size:13px;padding:2px 8px;border:1px solid var(--line);white-space:nowrap}
+.chip.k{background:var(--con)}
+.chip.c{background:var(--y);color:#111;border-color:#111}
+.chip.r{background:var(--ink);color:var(--bg)}
+.bar{height:10px;background:var(--con);position:relative;min-width:120px}
+.bar i{position:absolute;inset:0 auto 0 0;background:var(--ink)}
+.fig{position:relative;min-height:340px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.fig svg text{font:13px "Hanken Grotesk",sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 12px}
+button,select,input{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);min-height:44px;padding:8px 12px}
+button{cursor:pointer}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--y);outline-offset:2px}
+.key{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;margin-bottom:6px}
+.key i{display:inline-block;width:26px;height:0;border-top:3px solid var(--ink);vertical-align:4px;margin-right:6px}
+.key i.d{border-top:2px dashed var(--mut)}
+.key i.y{height:12px;border:0;background:var(--y);vertical-align:-1px}
+.sim{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px 48px;align-items:start;margin-top:28px;border-top:1.5px solid var(--line);padding-top:24px}
+.ctl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 16px}
+.ctl label{display:block;font-size:14px;font-weight:700;margin-bottom:4px}
+.ctl .w{grid-column:1/-1}
+.ctl select,.ctl input[type=number]{width:100%}
+input:disabled,select:disabled{opacity:.45;cursor:not-allowed}
+input[type=range]{width:100%;padding:0;border:0;accent-color:var(--ink)}
+.rad{display:flex;gap:6px;flex-wrap:wrap}
+.res{border:1.5px solid var(--line);padding:18px}
+@media(min-width:900px){.res{position:sticky;top:76px}}
+.big{font-size:clamp(40px,6vw,64px);font-weight:500;line-height:1;letter-spacing:-.02em;white-space:nowrap}
+.res table{font-size:15px;margin-top:12px}
+.res td:last-child{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;padding-right:0}
+.res tr.t td{font-weight:700;border-bottom:1.5px solid var(--line)}
+.warn{background:var(--y);color:#111;padding:10px 12px;margin-top:12px;font-size:14px}
+.warn[hidden]{display:none}
+.mods{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1.5px solid var(--line)}
+.mod{padding:18px 18px 18px 0;border-bottom:1px solid var(--rule)}
+.mod ul{margin:0;padding-left:18px;font-size:15px}
+.mod li{margin-bottom:4px}
+ol.q{margin:0;padding-left:22px;columns:2;column-gap:48px}
+ol.q li{break-inside:avoid;margin-bottom:12px}
+details{border-top:1.5px solid var(--line);padding:14px 0}
+summary{cursor:pointer;font-weight:700;font-size:18px;min-height:44px;display:flex;align-items:center}
+pre{overflow-x:auto;background:var(--con2);padding:14px;font-size:13px;line-height:1.45;border:1px solid var(--rule)}
+code{overflow-wrap:anywhere}
+.sz{display:inline-block;height:10px;background:var(--ink);vertical-align:0}
+footer{border-top:1.5px solid var(--line);font-size:14px;color:var(--mut)}
+@media(max-width:900px){.mods{grid-template-columns:repeat(2,minmax(0,1fr))}ol.q{columns:1}}
+@media(max-width:760px){.top{grid-template-columns:1fr}.sec{grid-template-columns:1fr}.link{height:40px}.link::before{left:50%;right:auto;top:0;bottom:0;border-top:0;border-left:1.5px dashed var(--line)}.annex{margin-top:0}.two,.sim{grid-template-columns:1fr}.three{grid-template-columns:1fr}.res{order:-1}}
+@media(max-width:600px){.floor{grid-template-columns:1fr}.fl{border-right:0;border-bottom:1.5px solid var(--line)}.figs{grid-template-columns:1fr}.mods{grid-template-columns:1fr}.ctl{grid-template-columns:1fr}table{font-size:13px}th,td{padding:6px 8px 6px 0}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--rule)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0}.stack td::before{content:attr(data-l);font-weight:700;flex:none;max-width:40%}}
+@media(prefers-reduced-motion:no-preference){.big{transition:opacity .2s}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<header class="band" id="sintesi">
+<div class="in">
+<div class="top">
+<div>
+<p class="note">Documento di lavoro · rilievo del sito www.residence.pi.it fatto l'11 dicembre 2026</p>
+<h1>Residence Le Benedettine: il sito si tiene, la gestione va costruita</h1>
+</div>
+<div>
+<p class="lead">Il sito pubblico, rifatto nell'autunno 2026, è veloce, accessibile e in 5 lingue: non va ridisegnato. Mancano un pannello per cambiare testi, foto e prezzi senza uno sviluppatore, un motore prezzi con sconti in % e un server aggiornato. TeamSystem resta il gestionale.</p>
+</div>
+</div>
+<figure class="sec" aria-label="Schema del sistema disegnato come la sezione di un edificio">
+<div class="bld">
+<svg class="roof" viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true"><path d="M0 10 L50 0.8 L100 10" vector-effect="non-scaling-stroke"/></svg>
+<div class="floor new"><div class="fl"><b>Piano nuovo</b>Pannello di gestione</div><div class="rooms"><span class="rm">Editor dei contenuti</span><span class="rm">Libreria media</span><span class="rm">Camere e inventario</span><span class="rm">Listini e sconti %</span><span class="rm">Richieste e preventivi</span><span class="rm">Portale Dipartimenti</span><span class="rm">Ruoli e registro</span><span class="rm">Report</span></div></div>
+<div class="floor keep"><div class="fl"><b>Esistente</b>Sito pubblico, da conservare</div><div class="rooms"><span class="rm">100 pagine</span><span class="rm">5 lingue</span><span class="rm">WCAG 2.2 AA</span><span class="rm">Zero cookie e terze parti</span><span class="rm">3 KB di JavaScript</span><span class="rm">CSP rigorosa</span></div></div>
+<div class="floor base"><div class="fl"><b>Fondazioni</b>Server e dati</div><div class="rooms"><span class="rm crit">Server attuale: CentOS, PHP 7.4, OpenSSL 1.1.1 fuori supporto</span><span class="rm new">Database in UE</span><span class="rm new">Archivio documenti cifrato</span></div></div>
+<div class="ground" aria-hidden="true"></div>
+</div>
+<div class="link"><span>API?</span></div>
+<div class="annex"><b>TeamSystem Hospitality</b><span>Il gestionale (PMS) esterno: Questura, ISTAT, imposta di soggiorno, fatture, booking engine con codice.</span><span class="mut">Da affiancare, non sostituire. Le sue API sono da verificare.</span></div>
+</figure>
+<div class="legend"><span><i class="keep"></i>Esistente da conservare</span><span><i class="new"></i>Da costruire</span><span><i style="background:var(--y)"></i>Critico</span><span><i style="border-style:dashed"></i>Sistema esterno</span></div>
+<div class="figs">
+<div><b>100 URL</b><span>20 pagine in 5 lingue, complete e allineate</span></div>
+<div><b>97 volte</b><span>è scritto a mano il prezzo "42 €" nelle pagine</span></div>
+<div><b>3 componenti</b><span>del server senza più aggiornamenti di sicurezza</span></div>
+</div>
+</div>
+</header>
+
+<nav class="scroll" aria-label="Sezioni"><a href="#trovato">Cosa abbiamo trovato</a><a href="#contesto">Contesto</a><a href="#listino">Listino e prezzi</a><a href="#rilievo">Stato tecnico</a><a href="#progetto">Il nuovo sistema</a><a href="#teamsystem">TeamSystem</a><a href="#architettura">Architettura</a><a href="#roadmap">Roadmap</a><a href="#domande">Domande aperte</a><a href="#appendice">Appendice</a></nav>
+
+<section class="band" id="trovato"><div class="in">
+<h2>Sette cose da sapere prima di decidere</h2>
+<div class="two">
+<ul class="l">
+<li><b>Non sono appartamenti turistici.</b> È la foresteria dell'Università di Pisa: 44 camere con bagno privato in un ex monastero del 1393 sul Lungarno Sidney Sonnino 18, solo per chi viene per attività dell'Ateneo, con autocertificazione (DPR 445/2000). Proprietà dell'Università, gestione in concessione alla Società Cooperativa Ballarò dal 2014.</li>
+<li><b>Il gestionale è TeamSystem Hospitality.</b> Il suo booking engine serve solo a chi ha un codice da un Dipartimento. Gli altri inviano un modulo, ricevono un preventivo scritto a mano per email e pagano online la prima notte.</li>
+<li><b>Il sito è già moderno.</b> Astro statico, nessun cookie, nessuna terza parte, CSP rigorosa, WCAG 2.2 AA, hreflang e dati strutturati. Non serve rifare la grafica.</li>
+<li><b>Niente si può modificare senza uno sviluppatore.</b> Testi, foto e prezzi sono scritti nelle pagine statiche.</li>
+</ul>
+<ul class="l">
+<li><b>Il listino ha scalini.</b> Lo sconto settimanale va dall'8% al 25%; da 13–17 notti si paga già il mese intero; per 45 notti in doppia il conto cambia di oltre 500 € a seconda del metodo.</li>
+<li><b>La "doppia uso singolo" è la stessa camera della doppia con angolo cottura.</b> Va gestita come tariffa per 1 ospite, non come tipologia, o la disponibilità si conta due volte.</li>
+<li><b>Il server è a rischio.</b> Dichiara CentOS, PHP 7.4.13 e OpenSSL 1.1.1g, tutti fuori supporto, e riceve documenti d'identità e firme.</li>
+</ul>
+</div>
+</div></section>
+
+<section class="band alt" id="contesto"><div class="in">
+<h2>Una foresteria universitaria, con tre strade per arrivarci</h2>
+<p>Qui "sconti" e "promozioni" non sono marketing turistico: sono soggiorni lunghi, convenzioni con enti e Dipartimenti, codici per eventi e, forse, tariffe per periodo. Se le tariffe sono fissate nella concessione, serve anche un passaggio di approvazione.</p>
+<div class="three" style="margin-top:20px">
+<div><h3>Richiesta individuale</h3><p class="small">Modulo con dati, autocertificazione, documento d'identità e firma → la reception verifica → preventivo per email → l'ospite paga online la prima notte → saldo e imposta di soggiorno in struttura.</p></div>
+<div><h3>Dipartimenti</h3><p class="small">Email alla reception → preventivo intestato all'ente → buono d'ordine via PEC a ordini.ballaro@legalmail.it.</p></div>
+<div><h3>Prenota con codice</h3><p class="small">Il Dipartimento o la reception danno un codice → l'ospite prenota e paga sul booking engine di TeamSystem Hospitality.</p></div>
+</div>
+<div class="scroll" style="margin-top:12px"><table class="stack"><thead><tr><th>Aspetto</th><th>Oggi</th></tr></thead><tbody>
+<tr><td>Camere</td><td>44 su tre piani, tutte con bagno privato; 4 tipologie in vendita; alcune doppie sono piccoli appartamenti</td></tr>
+<tr><td>Spazi comuni</td><td>Reception 8–24 con personale residente di notte, sala studio, area relax, giardino con chiostro, terrazzo, lavanderia a gettoni</td></tr>
+<tr><td>In camera</td><td>Wi-Fi eduroam e UniPi, cavo di rete, TV 32" usabile come monitor, aria condizionata, chiave elettronica, biancheria, pulizia 3 volte a settimana</td></tr>
+<tr><td>Ospiti ammessi</td><td>Studenti (master, dottorato, mobilità, tirocini), docenti anche visiting, ricercatori, partecipanti a eventi UniPi. Nessun turista</td></tr>
+<tr><td>Controllo</td><td>Ogni email a info@residence.pi.it va in copia all'Università di Pisa</td></tr>
+<tr><td>Cancellazione</td><td>Gratis fino a 14 giorni prima; poi si paga la prima notte; se non arrivi, l'intero soggiorno</td></tr>
+<tr><td>Extra</td><td>Colazione solo per gruppi, 8 € a persona; 5 posti auto in giardino, in ZTL, con targa registrata</td></tr>
+</tbody></table></div>
+</div></section>
+
+<section class="band" id="listino"><div class="in">
+<h2>Il listino ha scalini che nessuna regola spiega</h2>
+<div class="lst">
+<div>
+<p>Tre prezzi fissi per tipologia: notte, settimana, mese. Prezzi a camera con IVA 10% inclusa, identici nelle 5 lingue. L'imposta di soggiorno è a parte: 2,50 € a persona per notte, fino alla 3ª notte da novembre a Pasqua e fino alla 5ª nel resto dell'anno.</p>
+<div class="scroll"><table><thead><tr><th>Tipologia</th><th class="n">Notte</th><th class="n">Settimana</th><th>Sconto sett.</th><th class="n">Mese</th><th>Sconto mese</th></tr></thead><tbody id="tl"></tbody></table></div>
+<p class="small mut" style="margin-top:8px">Sconto calcolato sul prezzo a notte, con 1 settimana = 7 notti e 1 mese = 30 notti.</p>
+</div>
+<div>
+<div class="seg" id="seg" role="group" aria-label="Tipologia nel grafico"></div>
+<div class="key"><span><i></i>Pacchetti combinati al meglio</span><span><i class="d"></i>In proporzione</span><span><i class="y"></i>Si paga già il mese</span></div>
+<div class="fig"><svg id="ch" role="img" aria-label="Prezzo totale per numero di notti"></svg></div>
+<p class="small" id="ro" aria-live="polite"></p>
+<p class="small mut">Passa sul grafico per leggere i prezzi; un clic porta quel numero di notti nel simulatore.</p>
+</div>
+</div>
+
+<div class="sim" id="simulatore">
+<div>
+<h3>Simulatore del motore prezzi</h3>
+<p class="small mut">Prototipo con il listino attuale. Regole e percentuali sono esempi da decidere con Ballarò.</p>
+<div class="ctl">
+<div><label for="s-tipo">Tipologia</label><select id="s-tipo"></select></div>
+<div><label for="s-osp">Ospiti</label><select id="s-osp"><option value="1">1</option><option value="2">2</option></select></div>
+<div class="w"><label for="s-notti">Notti: <span id="s-nv"></span></label><input type="range" id="s-notti" min="1" max="120" value="20"></div>
+<div class="w"><label id="s-ml">Regola di durata</label><div class="rad" role="group" aria-labelledby="s-ml"><button type="button" id="s-pac" aria-pressed="true">Pacchetti</button><button type="button" id="s-pct" aria-pressed="false">Sconto % per durata</button></div></div>
+<div><label for="s-p7">Sconto da 7 notti (%)</label><input type="number" id="s-p7" min="0" max="90" value="20"></div>
+<div><label for="s-p28">Sconto da 28 notti (%)</label><input type="number" id="s-p28" min="0" max="90" value="55"></div>
+<div><label for="s-conv">Convenzione o codice (%)</label><input type="number" id="s-conv" min="0" max="90" value="10"></div>
+<div><label for="s-cap">Tetto sconto totale (%)</label><input type="number" id="s-cap" min="0" max="95" value="60"></div>
+<div class="w"><label for="s-per">Periodo per l'imposta di soggiorno</label><select id="s-per"><option value="5">Resto dell'anno (max 5 notti)</option><option value="3">Da novembre a Pasqua (max 3 notti)</option></select></div>
+</div>
+</div>
+<div class="res" aria-live="polite">
+<div class="small mut" id="r-what"></div>
+<div class="big" id="r-tot"></div>
+<div class="small mut" id="r-avg"></div>
+<table><tbody id="r-tb"></tbody></table>
+<p class="warn" id="r-w" hidden></p>
+</div>
+</div>
+</div></section>
+
+<section class="band alt" id="rilievo"><div class="in">
+<h2>Tecnicamente il sito è solido; il server no</h2>
+<div class="scroll"><table class="stack"><thead><tr><th>Elemento</th><th>Stato</th><th>Rilievo</th></tr></thead><tbody>
+<tr><td>Server</td><td><span class="chip c">Critico</span></td><td>Le intestazioni dichiarano Apache 2.4.37 (CentOS), PHP 7.4.13 (fine supporto nov 2022), OpenSSL 1.1.1g (fine supporto set 2023). CentOS 8 non è più aggiornato da fine 2021. Il modulo carica documenti d'identità</td></tr>
+<tr><td>Contenuti e prezzi</td><td><span class="chip c">Critico</span></td><td>Tutto scritto nell'HTML statico: ogni modifica richiede sviluppatore, build e pubblicazione</td></tr>
+<tr><td>Intestazioni di sicurezza</td><td><span class="chip k">Conservare</span></td><td>CSP <code>default-src 'self'</code> con hash, HSTS, X-Frame-Options DENY, COOP, Permissions-Policy, nosniff</td></tr>
+<tr><td>Privacy</td><td><span class="chip k">Conservare</span></td><td>Nessun cookie, statistica o servizio esterno, quindi nessun banner. Mappa solo come link a OpenStreetMap</td></tr>
+<tr><td>Front-end</td><td><span class="chip k">Conservare</span></td><td>Astro statico, circa 3 KB di JavaScript in 3 file, un CSS da 25 KB, font sul sito, immagini AVIF, WebP e JPG responsive</td></tr>
+<tr><td>Accessibilità</td><td><span class="chip k">Conservare</span></td><td>Dichiarazione AgID del 31/10/2026, WCAG 2.2 AA, test axe-core a 390 e 1280 px, skip link, firma alternativa digitata</td></tr>
+<tr><td>SEO</td><td><span class="chip k">Conservare</span></td><td>Title e description per pagina e lingua, canonical, hreflang, Open Graph, JSON-LD LodgingBusiness, sitemap con 100 URL</td></tr>
+<tr><td>Modulo di richiesta</td><td><span class="chip k">Conservare</span></td><td>Honeypot, controllo del tempo di compilazione, errori campo per campo dal server, firma su canvas</td></tr>
+<tr><td>Dettagli tecnici</td><td><span class="chip">Da migliorare</span></td><td><code>X-Powered-By</code> rivela PHP; AVIF senza Content-Type; sitemap senza lastmod; gzip ma non brotli; JSON-LD senza geo, orari, Offer e FAQPage</td></tr>
+<tr><td>Foto</td><td><span class="chip">Da migliorare</span></td><td>Scattate il 28/10/2014; alcune sgranate (il bagno della singola); 3–5 per tipologia</td></tr>
+<tr><td>Prezzo e disponibilità</td><td><span class="chip">Da migliorare</span></td><td>Nessuna stima del prezzo per le date scelte e nessuna disponibilità visibile: si invia il modulo e si aspetta</td></tr>
+<tr><td>Contenuti mancanti</td><td><span class="chip">Da aggiungere</span></td><td>Zero occorrenze di: ascensore e camere accessibili, orario di check-out, animali, fumo, esenzioni dall'imposta. Solo Facebook tra i social. Il modulo chiede i bambini ma le camere ospitano al massimo 2 persone</td></tr>
+</tbody></table></div>
+<p class="small mut" style="margin-top:12px">Tempi di caricamento misurati da un server cloud, indicativi: home 1,5–2,2 s, altre pagine 0,75–1,1 s; HTML da 10 a 35 KB per pagina.</p>
+</div></section>
+
+<section class="band" id="progetto"><div class="in">
+<h2>Il nuovo sistema: un pannello dietro il sito</h2>
+<p>Il sito pubblico resta veloce, accessibile e senza terze parti. Dietro c'è un pannello che permette a Ballarò di cambiare tutto da sola.</p>
+<div class="mods" id="mods"></div>
+</div></section>
+
+<section class="band alt" id="teamsystem"><div class="in">
+<h2>TeamSystem resta il gestionale</h2>
+<div class="two">
+<div>
+<p>Gestisce già l'operativo di legge: schedine alla Questura, statistiche ISTAT, imposta di soggiorno, fatture. Rifarlo sarebbe costoso e rischioso. Il livello di integrazione dipende dalle API che TeamSystem mette a disposizione.</p>
+<p><b>Decisione chiave:</b> chi è la fonte unica dei prezzi, il nuovo pannello o TeamSystem? Il booking engine con codice deve mostrare gli stessi prezzi del sito.</p>
+</div>
+<div class="scroll"><table class="stack"><thead><tr><th>Livello</th><th>Cosa fa</th><th>Limite</th></tr></thead><tbody>
+<tr><td>Nessuna integrazione</td><td>Le prenotazioni confermate si inseriscono a mano; nel pannello si spunta "registrata"</td><td>Doppio inserimento; listini da allineare a mano</td></tr>
+<tr><td>Lettura</td><td>Il sito legge disponibilità e tariffe da TeamSystem</td><td>Gli sconti vanno configurati in TeamSystem</td></tr>
+<tr><td>Bidirezionale</td><td>Le prenotazioni confermate vengono scritte in TeamSystem</td><td>Dipende da API e costi del fornitore</td></tr>
+</tbody></table></div>
+</div>
+</div></section>
+
+<section class="band" id="architettura"><div class="in">
+<h2>Architettura consigliata: riusare Astro, aggiungere dati e pannello</h2>
+<div class="scroll"><table class="stack"><thead><tr><th>Opzione</th><th>Pro</th><th>Contro</th><th>Giudizio</th></tr></thead><tbody>
+<tr><td><b>Su misura</b>: front-end Astro riusato, Postgres in UE, un pannello unico, motore prezzi e modulo come API</td><td>Una sola fonte di verità; motore prezzi nativo; design e accessibilità intatti; nessun canone CMS</td><td>Più sviluppo iniziale e manutenzione</td><td><span class="chip r">Consigliata</span></td></tr>
+<tr><td><b>Su misura con CMS open-source</b> (Payload o Directus) per l'editor</td><td>Editor, versioni, lingue e ruoli già pronti</td><td>Dipendenza dal CMS; licenza BSL di Directus da verificare</td><td><span class="chip k">Alternativa</span></td></tr>
+<tr><td><b>Astro + CMS in abbonamento</b> (Storyblok, Sanity) + backend preventivi</td><td>Editor visuale pronto, tempi brevi per i contenuti</td><td>Due sistemi; canone; il CMS non conosce prezzi e sconti; server UE e CSP da verificare</td><td><span class="chip">Possibile</span></td></tr>
+<tr><td><b>Tutto su TeamSystem</b>, sito solo vetrina</td><td>Fonte unica dei prezzi</td><td>Non gestisce autocertificazione e documento; l'editing del sito resta irrisolto</td><td><span class="chip">Insufficiente</span></td></tr>
+<tr><td><b>WordPress</b> con plugin di prenotazione</td><td>Familiare ai redattori</td><td>Perde sicurezza, prestazioni, accessibilità e "zero terze parti"; plugin pesanti</td><td><span class="chip">Sconsigliata</span></td></tr>
+</tbody></table></div>
+<p style="margin-top:14px">Spostare sito e dati fuori dai server di Ballarò cambia l'informativa privacy, che oggi dice che i documenti vengono cancellati subito dopo l'invio: va riscritta, con server in UE e accordi di trattamento con i fornitori.</p>
+</div></section>
+
+<section class="band alt" id="roadmap"><div class="in">
+<h2>Sei fasi, la prima si può fare subito</h2>
+<div class="scroll"><table class="stack"><thead><tr><th>Fase</th><th>Contenuto</th><th>Dimensione</th></tr></thead><tbody id="rm"></tbody></table></div>
+</div></section>
+
+<section class="band" id="domande"><div class="in">
+<h2>Dodici domande da chiudere con Ballarò e l'Università</h2>
+<p>Le prime tre cambiano il progetto.</p>
+<ol class="q" id="qs"></ol>
+</div></section>
+
+<section class="band alt" id="appendice"><div class="in">
+<h2>Appendice</h2>
+<details><summary>Inventario delle pagine (20 per lingua)</summary><div class="scroll"><table><thead><tr><th>IT</th><th>EN</th><th>ES</th><th>DE</th><th>FR</th></tr></thead><tbody id="inv"></tbody></table></div><p class="small mut">Ogni pagina ha slug tradotti: il nuovo sistema deve gestirli e creare redirect 301 quando cambiano.</p></details>
+<details><summary>Bozza del modello dati</summary><p><button type="button" id="cp">Copia</button> <span class="small mut" id="cpm" aria-live="polite"></span></p><pre id="dm">locales(code)                                   -- it, en, es, de, fr
+pages(id, key, template, status, published_at)
+page_i18n(page_id, locale, slug, title, meta_title, meta_description, og_image_id, blocks jsonb, translation_status)
+redirects(from_path, to_path, code)
+site_settings(key, value_i18n jsonb)            -- telefono, orari reception, indirizzo, CIN, social
+notices(id, text_i18n, starts_at, ends_at, severity)
+media(id, file, width, height, focal_x, focal_y, author, rights, created_at)
+media_i18n(media_id, locale, alt, caption)
+
+room_types(id, key, max_guests, beds, has_kitchenette, sort, visible)
+room_types_i18n(room_type_id, locale, name, short, description, slug)
+amenities(id, key, icon) + amenities_i18n + room_type_amenities
+rooms(id, number, floor, room_type_id, accessible, notes, active)          -- le 44 unità fisiche
+rate_plans(id, room_type_id, occupancy, key)    -- doppia AC × 1 ospite = "doppia uso singolo"
+
+price_lists(id, name, valid_from, valid_to, status[draft|approved|published], approved_by, approved_at)
+base_prices(price_list_id, rate_plan_id, nightly, weekly, monthly)
+los_rules(price_list_id, mode[packages|percent], min_nights, discount_pct, min_nightly)
+season_rules(id, name, date_from, date_to, adjustment_type[pct|fixed], value, rate_plan_ids[])
+discounts(id, kind[agreement|promo_code|event_code|group], code, value_type[pct|amount], value,
+          stay_from, stay_to, book_from, book_to, min_nights, rate_plan_ids[], max_uses,
+          organization_id, priority, stackable, active)
+discount_caps(max_total_pct)
+extras(id, key, price, unit[per_person_night|per_night|per_stay], capacity)
+tourist_tax_rules(amount, cap_nights_low, cap_nights_high, low_season_def, exemptions jsonb)
+
+organizations(id, name, type[department|other], billing jsonb)            -- codice univoco, CIG, split payment
+users(id, email, role, organization_id, mfa)
+
+requests(id, locale, status, guest jsonb, stay jsonb, role, reason, rate_plan_id, rooms, adults, children,
+         signature_name, declaration_pdf, created_at, retention_until)
+request_documents(request_id, storage_path, purge_at)                      -- cifrati, cancellati automaticamente
+quotes(id, request_id, lines jsonb, subtotal, discounts, tourist_tax, vat, total, deposit, expires_at, pdf_path, sent_at)
+payments(id, quote_id, provider, amount, status, paid_at)
+pms_sync(request_id, teamsystem_ref, synced_at)
+audit_log(id, user_id, entity, entity_id, action, diff jsonb, at)
+email_templates(key, locale, subject, body)</pre></details>
+<details><summary>Metodo</summary><ul class="l"><li>Copia completa del dominio dalla home, da robots.txt e da sitemap.xml: 522 URL (121 pagine HTML, 267 immagini, font, CSS, JS).</li><li>Estrazione di titoli, meta, testo, moduli, immagini e alt di tutte le pagine italiane; confronto dei prezzi nelle 5 lingue.</li><li>Intestazioni HTTP di pagine, risorse e dell'endpoint /api/richiesta/ (risponde 405 a GET, accetta solo POST).</li><li>Screenshot a pagina intera a 1280×800 e 390×844.</li><li>Sconti impliciti e simulazioni con 1 mese = 30 notti. Le foto del sito sono di Società Cooperativa Ballarò e non sono state copiate.</li></ul></details>
+</div></section>
+
+<footer class="band"><div class="in"><p>Fonte di tutti i dati: il sito www.residence.pi.it come pubblicato l'11 dicembre 2026. Le parti "da verificare" vanno confermate con Ballarò, l'Università di Pisa e TeamSystem.</p></div></footer>
+
+<script>
+{
+const R=[
+{k:"singola",t:"Singola",n:42,w:220,m:550,g:1},
+{k:"singola-ac",t:"Singola con angolo cottura",n:48,w:275,m:660,g:1},
+{k:"doppia-ac",t:"Doppia con angolo cottura",n:77,w:495,m:1100,g:2},
+{k:"doppia-us",t:"Doppia uso singolo",n:72,w:440,m:825,g:1}];
+const st={t:0,n:20,mode:"pac"};
+const $=id=>document.getElementById(id);
+const eur=v=>v.toLocaleString("it-IT",{style:"currency",currency:"EUR",minimumFractionDigits:Math.round(v*100)%100?2:0,maximumFractionDigits:2});
+const memo=new Map();
+const pack=(r,N)=>{const key=r.k+N;if(memo.has(key))return memo.get(key);let v;if(N<=0)v={c:0,m:0,w:0,n:0};else{const a=pack(r,N-1),b=pack(r,N-7),c=pack(r,N-30);const o=[{c:a.c+r.n,m:a.m,w:a.w,n:a.n+1},{c:b.c+r.w,m:b.m,w:b.w+1,n:b.n},{c:c.c+r.m,m:c.m+1,w:c.w,n:c.n}];v=o.reduce((x,y)=>y.c<x.c?y:x)}memo.set(key,v);return v};
+const prop=(r,N)=>N<7?N*r.n:N<30?N*r.w/7:N*r.m/30;
+const pc=(a,b)=>Math.round(1000*(1-a/b))/10;
+
+$("tl").innerHTML=R.map(r=>{const s=pc(r.w/7,r.n),m=pc(r.m/30,r.n);return `<tr><td>${r.t}</td><td class="n">${r.n} €</td><td class="n">${r.w} €</td><td><div style="display:flex;gap:8px;align-items:center"><div class="bar" style="flex:1"><i style="width:${s}%"></i></div><span style="white-space:nowrap">−${String(s).replace(".",",")}%</span></div></td><td class="n">${r.m} €</td><td><div style="display:flex;gap:8px;align-items:center"><div class="bar" style="flex:1"><i style="width:${m}%"></i></div><span style="white-space:nowrap">−${String(m).replace(".",",")}%</span></div></td></tr>`}).join("");
+
+const seg=$("seg");
+seg.innerHTML=R.map((r,i)=>`<button type="button" data-i="${i}" aria-pressed="${i===st.t}">${r.t}</button>`).join("");
+seg.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;setType(+b.dataset.i)});
+
+const s=$("ch");let hov=null;
+const firstMonth=r=>{for(let N=2;N<30;N++)if(pack(r,N).c>=r.m)return N;return 30};
+const draw=()=>{
+const W=s.clientWidth,H=s.clientHeight;if(!W||!H)return;
+const r=R[st.t],nar=W<520,L=nar?46:58,Rm=14,T=16,B=34;
+const x=n=>L+(n-1)/59*(W-L-Rm),pts=[];
+for(let n=1;n<=60;n++)pts.push([n,pack(r,n).c,prop(r,n)]);
+const mx=Math.max(...pts.map(p=>Math.max(p[1],p[2])));
+const step=[100,200,250,500,1000].find(v=>Math.ceil(mx/v)<=5),top=Math.ceil(mx/step)*step;
+const y=v=>T+(1-v/top)*(H-T-B);
+let g="";
+for(let v=0;v<=top;v+=step)g+=`<line x1="${L}" x2="${W-Rm}" y1="${y(v)}" y2="${y(v)}" stroke="var(--rule)"/><text x="${L-8}" y="${y(v)+4}" text-anchor="end">${v.toLocaleString("it-IT")}${nar?"":" €"}</text>`;
+const tk=nar?[1,7,14,30,60]:[1,7,14,21,30,45,60];
+g+=tk.map(n=>`<text x="${x(n)}" y="${H-10}" text-anchor="${n===60?"end":"middle"}">${n}${n===60?(nar?"":" notti"):""}</text>`).join("");
+const N0=firstMonth(r);
+g+=`<rect x="${x(N0)-3}" y="${T}" width="${x(30)-x(N0)+6}" height="${H-T-B}" fill="var(--y)" opacity=".85"/>`;
+g+=`<line x1="${L}" x2="${W-Rm}" y1="${y(r.m)}" y2="${y(r.m)}" stroke="var(--ink)" stroke-dasharray="2 3"/>`;
+const path=k=>pts.map((p,i)=>i?`H${x(p[0])}V${y(p[k])}`:`M${x(p[0])} ${y(p[k])}`).join("");
+g+=`<path d="${path(2)}" fill="none" stroke="var(--mut)" stroke-width="2" stroke-dasharray="5 4"/>`;
+g+=`<path d="${path(1)}" fill="none" stroke="var(--ink)" stroke-width="3"/>`;
+const ax=L+8,ay=T+16;
+g+=`<text x="${ax}" y="${ay}">${nar?"Mese pieno":"Da "+N0+" notti si paga"}</text><text x="${ax}" y="${ay+17}">${nar?"da "+N0+" notti":"già il mese intero ("+r.m+" €)"}</text>`;
+g+=`<line x1="${ax+4}" y1="${ay+24}" x2="${x(N0)}" y2="${y(r.m)-4}" stroke="var(--ink)"/><circle cx="${x(N0)}" cy="${y(r.m)}" r="4" fill="var(--ink)"/>`;
+if(hov){g+=`<line x1="${x(hov)}" x2="${x(hov)}" y1="${T}" y2="${H-B}" stroke="var(--ink)" stroke-width="1"/>`}
+s.innerHTML=g;
+const n=hov||st.n;
+$("ro").textContent=`${r.t}, ${n} notti: pacchetti ${eur(pack(r,n).c)}, in proporzione ${eur(Math.round(prop(r,n)))}.`;
+};
+const nAt=e=>{const b=s.getBoundingClientRect(),W=b.width,L=W<520?46:58;return Math.max(1,Math.min(60,Math.round(1+(e.clientX-b.left-L)/(W-L-14)*59)))};
+s.addEventListener("pointermove",e=>{hov=nAt(e);draw()});
+s.addEventListener("pointerleave",()=>{hov=null;draw()});
+s.addEventListener("click",e=>{st.n=nAt(e);$("s-notti").value=st.n;calc();draw()});
+const chRO=new ResizeObserver(draw);chRO.observe(s);
+
+$("s-tipo").innerHTML=R.map((r,i)=>`<option value="${i}">${r.t}</option>`).join("");
+const num=id=>Math.max(0,Math.min(95,+$(id).value||0));
+const price=(r,N,o)=>{const base=N*r.n;let los,why;if(o.mode==="pac"){const p=pack(r,N);los=p.c;why=[p.m&&`${p.m} ${p.m>1?"mesi":"mese"}`,p.w&&`${p.w} ${p.w>1?"settimane":"settimana"}`,p.n&&`${p.n} ${p.n>1?"notti":"notte"}`].filter(Boolean).join(" + ")}else{const q=N>=28?o.p28:N>=7?o.p7:0;los=base*(1-q/100);why=q?`−${q}% da ${N>=28?28:7} notti`:"nessuno sconto sotto 7 notti"}
+const conv=los*(1-o.conv/100);const floor=base*(1-o.cap/100);const fin=Math.round(Math.max(conv,floor));return{base,los,why,conv,fin,capped:conv<floor}};
+const calc=()=>{
+const r=R[st.t],N=st.n,osp=Math.min(+$("s-osp").value,r.g);
+const o={mode:st.mode,p7:num("s-p7"),p28:num("s-p28"),conv:num("s-conv"),cap:num("s-cap")};
+$("s-p7").disabled=$("s-p28").disabled=o.mode==="pac";
+$("s-nv").textContent=`${N}`;
+const p=price(r,N,o),tax=2.5*osp*Math.min(N,+$("s-per").value),vat=p.fin-p.fin/1.1;
+$("r-what").textContent=`${r.t} · ${N} ${N>1?"notti":"notte"} · ${osp} ${osp>1?"ospiti":"ospite"}`;
+$("r-tot").textContent=eur(p.fin+tax);
+$("r-avg").textContent=`${eur(Math.round(p.fin/N*100)/100)} a notte in media, imposta esclusa`;
+const rows=[[`Prezzo pieno: ${N} × ${r.n} €`,eur(p.base)],[`Durata: ${p.why}`,`−${eur(Math.round(p.base-p.los))}`]];
+if(o.conv)rows.push([`Convenzione o codice −${o.conv}%`,`−${eur(Math.round(p.los-p.conv))}`]);
+if(p.capped)rows.push([`Tetto allo sconto (${o.cap}%) raggiunto`,`+${eur(Math.round(p.fin-p.conv))}`]);
+rows.push([`Soggiorno, IVA 10% inclusa (IVA ${eur(Math.round(vat*100)/100)})`,eur(p.fin)]);
+rows.push([`Imposta di soggiorno: ${osp} × ${Math.min(N,+$("s-per").value)} notti × 2,50 €`,eur(tax)]);
+rows.push(["Totale",eur(p.fin+tax)]);
+$("r-tb").innerHTML=rows.map((x,i)=>`<tr${i===rows.length-1?' class="t"':""}><td>${x[0]}</td><td>${x[1]}</td></tr>`).join("");
+let w="";for(let M=N+1;M<=N+31;M++){const q=price(r,M,o);if(q.fin<p.fin){w=`Scalino: con ${M} notti si pagherebbe ${eur(q.fin)}, meno che con ${N}. Il motore deve segnalarlo prima di pubblicare un listino.`;break}}
+$("r-w").hidden=!w;$("r-w").textContent=w;
+};
+const setType=i=>{st.t=i;$("s-tipo").value=i;$("s-osp").value=Math.min(+$("s-osp").value,R[i].g);for(const b of seg.children)b.setAttribute("aria-pressed",String(+b.dataset.i===i));calc();draw()};
+$("s-tipo").addEventListener("change",e=>setType(+e.target.value));
+$("s-notti").addEventListener("input",e=>{st.n=+e.target.value;calc();draw()});
+for(const id of["s-osp","s-p7","s-p28","s-conv","s-cap","s-per"])$(id).addEventListener("input",calc);
+const setMode=m=>{st.mode=m;$("s-pac").setAttribute("aria-pressed",String(m==="pac"));$("s-pct").setAttribute("aria-pressed",String(m==="pct"));calc()};
+$("s-pac").addEventListener("click",()=>setMode("pac"));
+$("s-pct").addEventListener("click",()=>setMode("pct"));
+
+const M=[
+["Editor dei contenuti",["Modifica visuale sulla pagina reale, con anteprima","Blocchi accessibili già pronti: niente colori o font liberi","5 lingue affiancate; le traduzioni indietro vengono segnalate","SEO per pagina e lingua; redirect 301 automatici","Telefono, orari e indirizzo scritti una volta sola","Avvisi temporanei, bozze, programmazione, storico, ripristino","Controllo accessibilità prima di pubblicare"]],
+["Libreria media",["Varianti AVIF, WebP e JPG generate in automatico","Punto focale per i ritagli","Alt obbligatorio in ogni lingua","Autore e diritti nei metadati IPTC/XMP","Avviso sotto la risoluzione minima"]],
+["Camere e inventario",["Tipologie con testi, dotazioni, letti, foto","Le 44 unità fisiche: piano, accessibilità, manutenzione","Tariffe per occupazione: la doppia uso singolo è la doppia con 1 ospite","Dotazioni centralizzate, riusate nei dati strutturati"]],
+["Listini, sconti % e promozioni",["Prezzo base a notte con validità e listini in bozza","Regola di durata: pacchetti o sconto % per scaglioni","Stagioni, convenzioni per ente, codici sconto ed evento","Priorità, cumulabilità, tetto massimo, arrotondamento","Extra: colazione gruppi, posto auto","Imposta di soggiorno con calcolo della Pasqua ed esenzioni","Simulatore unico per sito, pannello e preventivi","Approvazione e storico dei listini"]],
+["Richieste e preventivi",["Modulo attuale salvato in archivio protetto, con copia all'Università","Stati: nuova, in verifica, preventivo inviato, confermata, registrata, chiusa","Preventivo già calcolato, PDF nella lingua dell'ospite","Link di pagamento della prima notte, scadenze, promemoria","Cancellazione automatica di documenti e richieste"]],
+["Portale Dipartimenti",["Accesso con email @unipi.it, senza password","Dati di fatturazione PA: codice univoco, CIG, split payment","Più camere e ospiti, rooming list in CSV","Buono d'ordine caricato nel portale","Codici evento con tariffa in convenzione"]],
+["Integrazione TeamSystem",["Da nessuna integrazione a sincronizzazione completa","Scelta della fonte unica dei prezzi","Stato \"registrata in TeamSystem\" per ogni prenotazione"]],
+["Ruoli e registro",["Amministratore, reception, redattore","Revisore UniPi in sola lettura, se serve","Dipartimento: solo le proprie richieste","Due fattori e registro immutabile delle modifiche a prezzi e sconti"]],
+["Report",["Richieste e conversione in prenotazioni","Tempo di risposta della reception","Durata, tipologia, provenienza, Dipartimento","Ricavo stimato e costo di ogni convenzione","Statistiche di visita senza cookie, se servono"]]];
+$("mods").innerHTML=M.map(m=>`<div class="mod"><h3>${m[0]}</h3><ul>${m[1].map(x=>`<li>${x}</li>`).join("")}</ul></div>`).join("");
+
+const P=[["Interventi rapidi","Aggiornare o migrare il server (PHP 8.3+, sistema supportato); togliere X-Powered-By; tipo MIME AVIF; lastmod; brotli; contenuti mancanti",1],["Contenuti modificabili","Database, pannello, editor, media, lingue; migrazione delle 100 pagine; Astro si rigenera alla pubblicazione",2],["Camere, listini e sconti","Tipologie, unità, tariffe per occupazione, motore prezzi, simulatore; tabelle prezzi generate; stima nel modulo",2],["Richieste, preventivi, pagamenti","Archivio, stati, preventivo PDF, link di pagamento, email, conservazione automatica, nuova informativa privacy",3],["Portale Dipartimenti","Login @unipi.it, fatturazione PA, rooming list, codici evento e convenzioni",2],["TeamSystem e report","Integrazione al livello possibile, report e indicatori; dimensione da stimare dopo la verifica delle API",0]];
+const SZ=["da stimare","S","M","M–L"];
+$("rm").innerHTML=P.map(p=>`<tr><td><b>${p[0]}</b></td><td>${p[1]}</td><td style="white-space:nowrap">${p[2]?`<span class="sz" style="width:${p[2]*28}px"></span> `:""}${SZ[p[2]]}</td></tr>`).join("");
+
+const Q=["<b>Le tariffe sono fissate nella concessione?</b> Ballarò può cambiarle liberamente o servono approvazioni dell'Università?","<b>TeamSystem ha API utilizzabili?</b> Quale modulo è attivo, a che costo, e dove sono configurate oggi le tariffe del booking engine con codice?","<b>Che regola per le durate non tonde?</b> 10, 20, 45 notti: pacchetti o proporzione? Un mese vale 30 notti o un mese di calendario?","Chi decide: Ballarò da sola o serve l'approvazione dell'Università su design, hosting e fornitori? Ci sono vincoli di gara o MePA?","Quali sconti servono davvero: durata, convenzioni, codici evento, stagioni, gruppi? Con quali tetti?","Con quale sistema si paga oggi online la prima notte?","Chi emette le fatture e come funziona con i Dipartimenti (fattura elettronica PA, split payment)?","Si accetta di salvare le richieste in archivio, anziché solo nell'email? Chi aggiorna l'informativa?","Hosting: server di Ballarò aggiornato o cloud in UE? L'Università ha requisiti propri?","Quante persone useranno il pannello e con che competenze?","Chi rivede le traduzioni? Va bene una traduzione automatica da rivedere?","C'è budget per un nuovo servizio fotografico?"];
+$("qs").innerHTML=Q.map(q=>`<li>${q}</li>`).join("");
+
+const I=[["/it/","/en/","/es/","/de/","/fr/"],["il-residence","the-residence","la-residencia","das-haus","la-residence"],["camere","rooms","habitaciones","zimmer","chambres"],["camere/singola","rooms/single","habitaciones/individual","zimmer/einzelzimmer","chambres/simple"],["camere/singola-angolo-cottura","rooms/single-kitchenette","habitaciones/individual-cocina","zimmer/einzelzimmer-kochnische","chambres/simple-kitchenette"],["camere/doppia-angolo-cottura","rooms/double-kitchenette","habitaciones/doble-cocina","zimmer/doppelzimmer-kochnische","chambres/double-kitchenette"],["camere/doppia-uso-singolo","rooms/double-single-use","habitaciones/doble-uso-individual","zimmer/doppelzimmer-einzelnutzung","chambres/double-usage-individuel"],["chi-puo-soggiornare","who-can-stay","quien-puede-alojarse","wer-hier-wohnen-kann","qui-peut-sejourner"],["tariffe","rates","tarifas","preise","tarifs"],["dipartimenti","departments","departamentos","fachbereiche","departements"],["richiesta","request","solicitud","anfrage","demande"],["prenota","book","reservar","buchen","reserver"],["come-arrivare","getting-here","como-llegar","anreise","acces"],["contatti","contact","contacto","kontakt","contact"],["guida-al-soggiorno","guest-guide","guia-de-estancia","aufenthalt","guide-du-sejour"],["faq","faq","preguntas-frecuentes","faq","faq"],["societa-cooperativa-ballaro","ballaro-cooperative","cooperativa-ballaro","genossenschaft-ballaro","cooperative-ballaro"],["privacy","privacy","privacidad","datenschutz","confidentialite"],["accessibilita","accessibility","accesibilidad","barrierefreiheit","accessibilite"],["uso-delle-immagini","image-use","uso-de-imagenes","bildnutzung","utilisation-des-images"]];
+const L5=["it","en","es","de","fr"];
+$("inv").innerHTML=I.map((row,j)=>`<tr>${row.map((c,i)=>`<td><code>${j?`/${L5[i]}/${c}/`:c}</code></td>`).join("")}</tr>`).join("");
+
+$("cp").addEventListener("click",()=>{navigator.clipboard.writeText($("dm").textContent).then(()=>{$("cpm").textContent="Copiato"},()=>{$("cpm").textContent="Copia non riuscita: seleziona il testo a mano"})});
+
+calc();draw();
+}
+</script>
+</body>
+</html>
