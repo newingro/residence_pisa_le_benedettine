@@ -1,6 +1,5 @@
 import mimetypes
 import posixpath
-from pathlib import Path
 
 from django.conf import settings
 from django.http import FileResponse, Http404, HttpResponse
@@ -39,15 +38,17 @@ def serve_media(request, path):
     public = (not is_document) and owner.is_public
     if not public and not private_ok:
         raise Http404
-    full_path = Path(settings.MEDIA_ROOT) / normalized
-    if not full_path.is_file():
-        raise Http404
-    content_type = mimetypes.guess_type(full_path.name)[0] or "application/octet-stream"
+    content_type = mimetypes.guess_type(normalized)[0] or "application/octet-stream"
+    storage = owner.file.storage
     if settings.MEDIA_ACCEL_REDIRECT_PREFIX:
         response = HttpResponse(content_type=content_type)
         response["X-Accel-Redirect"] = settings.MEDIA_ACCEL_REDIRECT_PREFIX.rstrip("/") + "/" + normalized
     else:
-        response = FileResponse(full_path.open("rb"), content_type=content_type)
+        try:
+            handle = storage.open(normalized, "rb")
+        except (FileNotFoundError, OSError):
+            raise Http404 from None
+        response = FileResponse(handle, content_type=content_type)
     if public:
         response["Cache-Control"] = "public, max-age=3600"
     else:

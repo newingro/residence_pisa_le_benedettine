@@ -32,7 +32,7 @@ def enqueue(*, kind, to, subject, body_text, body_html="", reply_to="", stream=O
         existing = OutboundEmail.objects.filter(idempotency_key=idempotency_key).first()
         if existing:
             return existing
-    return OutboundEmail.objects.create(
+    row = OutboundEmail.objects.create(
         kind=kind,
         stream=stream,
         to=to,
@@ -47,6 +47,9 @@ def enqueue(*, kind, to, subject, body_text, body_html="", reply_to="", stream=O
         from_email=from_email,
         next_attempt_at=timezone.now(),
     )
+    # Dopo il salvataggio: on_commit esegue subito se non c'è una transazione aperta.
+    schedule_inline_processing()
+    return row
 
 
 def transactional_connection():
@@ -198,3 +201,36 @@ def requeue(row: OutboundEmail) -> OutboundEmail:
     row.max_attempts = max(row.max_attempts, row.attempts + 3)
     row.save(update_fields=["status", "next_attempt_at", "max_attempts", "updated_at"])
     return row
+
+
+def schedule_inline_processing() -> None:
+    """Senza worker permanente (anteprima su Vercel): elabora la coda dopo il commit corrente."""
+    if not getattr(settings, "QUEUE_PROCESS_INLINE", False):
+        return
+    transaction.on_commit(run_queue_cycle_safely)
+
+
+def run_queue_cycle(batch: int = 50, campaign_batch: int = 500) -> dict:
+    """Un giro completo del worker: usato dal comando run_worker --once, dal cron e dal gestionale."""
+    from apps.core.ratelimit import purge_old
+    from apps.newsletter.services import (
+        complete_finished_campaigns,
+        process_campaigns,
+        recover_stale_recipients,
+        start_due_campaigns,
+    )
+
+    result = {"recuperati": recover_stale() + recover_stale_recipients()}
+    result["campagne_avviate"] = start_due_campaigns()
+    result["transazionali"] = process_outbox(limit=batch)
+    result["destinatari_campagne"] = process_campaigns(limit=campaign_batch)
+    result["campagne_completate"] = complete_finished_campaigns()
+    purge_old()
+    return result
+
+
+def run_queue_cycle_safely() -> None:
+    try:
+        run_queue_cycle(batch=20, campaign_batch=200)
+    except Exception:  # noqa: BLE001 - la richiesta dell'utente non deve fallire per la coda
+        logger.exception("elaborazione immediata della coda non riuscita: riproverà il cron")

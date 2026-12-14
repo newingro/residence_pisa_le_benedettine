@@ -54,7 +54,7 @@ MANAGER_PERMS = [
     "newsletter.view_campaign", "newsletter.add_campaign", "newsletter.change_campaign", "newsletter.delete_campaign",
     "newsletter.lock_campaign", "newsletter.unlock_campaign",
     "newsletter.view_subscriber", "newsletter.view_suppression", "newsletter.add_suppression",
-    "mailqueue.view_outboundemail", "mailqueue.retry_outboundemail",
+    "mailqueue.view_outboundemail", "mailqueue.retry_outboundemail", "mailqueue.view_capturedemail",
     "wagtailredirects.add_redirect", "wagtailredirects.change_redirect", "wagtailredirects.delete_redirect",
 ]
 ADMIN_PERMS = [

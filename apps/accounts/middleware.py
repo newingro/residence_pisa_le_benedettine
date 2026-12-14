@@ -18,6 +18,7 @@ ALWAYS_ALLOWED = (
     "/gestionale/2fa/configura/",
     "/gestionale/2fa/recupero/",
     "/gestionale/invito/",
+    "/gestionale/primo-accesso/",
     "/gestionale/password_reset/",
     "/gestionale/jsi18n/",
 )

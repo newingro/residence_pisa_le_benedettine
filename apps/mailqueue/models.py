@@ -90,3 +90,24 @@ class OutboundEmail(models.Model):
     @property
     def is_problem(self) -> bool:
         return self.status in PROBLEM_STATUSES
+
+
+class CapturedEmail(models.Model):
+    """Email trattenuta dall'anteprima (nessun invio reale): consultabile nel gestionale."""
+
+    mailer = models.CharField("Flusso", max_length=40)
+    to = models.CharField("Destinatari", max_length=500)
+    from_email = models.CharField("Mittente", max_length=255)
+    subject = models.CharField("Oggetto", max_length=255)
+    body_text = models.TextField("Testo")
+    body_html = models.TextField("HTML", blank=True)
+    headers = models.JSONField(default=dict, blank=True)
+    created_at = models.DateTimeField("Ricevuta il", auto_now_add=True, db_index=True)
+
+    class Meta:
+        verbose_name = "email dell'anteprima"
+        verbose_name_plural = "posta dell'anteprima"
+        ordering = ["-created_at"]
+
+    def __str__(self):
+        return f"{self.subject} → {self.to}"

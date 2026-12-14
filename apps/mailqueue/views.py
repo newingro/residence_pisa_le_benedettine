@@ -12,7 +12,9 @@ from django.conf import settings
 from django.http import JsonResponse
 from django.utils import timezone
 from django.views.decorators.csrf import csrf_exempt
-from django.views.decorators.http import require_POST
+from django.views.decorators.http import require_http_methods, require_POST
+
+require_GET_or_POST = require_http_methods(["GET", "POST"])
 
 from .models import DeliveryStatus, OutboundEmail
 
@@ -65,3 +67,15 @@ def email_webhook(request):
     except (ValueError, KeyError, TypeError):
         return JsonResponse({"errore": "formato non valido"}, status=400)
     return JsonResponse({"esiti": results})
+
+
+@require_GET_or_POST
+def cron_queue(request):
+    """Vercel Cron: GET con «Authorization: Bearer <CRON_SECRET>». Esegue un giro della coda."""
+    from .services import run_queue_cycle
+
+    secret = settings.CRON_SECRET
+    supplied = request.headers.get("Authorization", "")
+    if not secret or not hmac.compare_digest(f"Bearer {secret}", supplied):
+        return JsonResponse({"errore": "non autorizzato"}, status=401)
+    return JsonResponse(run_queue_cycle(batch=200, campaign_batch=2000))

@@ -5,7 +5,7 @@ DJANGO_ENV=dev per l'anteprima locale, DJANGO_ENV=production sul server del gest
 """
 
 from pathlib import Path
-from urllib.parse import unquote, urlparse
+from urllib.parse import parse_qs, unquote, urlparse
 
 from django.core.exceptions import ImproperlyConfigured
 
@@ -25,9 +25,16 @@ if not SECRET_KEY:
     # Chiave usa e getta per l'anteprima locale: cambia a ogni avvio se non impostata.
     SECRET_KEY = "dev-only-" + "x" * 50
 
-ALLOWED_HOSTS = env_list("DJANGO_ALLOWED_HOSTS", ["localhost", "127.0.0.1", "testserver"])
-SITE_BASE_URL = env("SITE_BASE_URL", "http://localhost:8000").rstrip("/")
-CSRF_TRUSTED_ORIGINS = env_list("DJANGO_CSRF_TRUSTED_ORIGINS", [SITE_BASE_URL])
+# Su Vercel (variabile VERCEL impostata dalla piattaforma) gli host della distribuzione
+# si ricavano dalle variabili di sistema: dominio di produzione, ramo e singola distribuzione.
+IS_VERCEL = bool(env("VERCEL", ""))
+_vercel_hosts = [
+    h for h in (env("VERCEL_PROJECT_PRODUCTION_URL", ""), env("VERCEL_BRANCH_URL", ""), env("VERCEL_URL", "")) if h
+]
+ALLOWED_HOSTS = env_list("DJANGO_ALLOWED_HOSTS", ["localhost", "127.0.0.1", "testserver"]) + _vercel_hosts
+_default_base_url = f"https://{_vercel_hosts[0]}" if _vercel_hosts else "http://localhost:8000"
+SITE_BASE_URL = env("SITE_BASE_URL", _default_base_url).rstrip("/")
+CSRF_TRUSTED_ORIGINS = env_list("DJANGO_CSRF_TRUSTED_ORIGINS", [SITE_BASE_URL]) + [f"https://{h}" for h in _vercel_hosts]
 SITE_ENVIRONMENT_LABEL = env("SITE_ENVIRONMENT_LABEL", "" if IS_PRODUCTION else "Anteprima locale")
 
 INSTALLED_APPS = [
@@ -107,6 +114,8 @@ def _database_from_url(url: str) -> dict:
     parsed = urlparse(url)
     if parsed.scheme not in ("postgres", "postgresql"):
         raise ImproperlyConfigured("DATABASE_URL deve essere un URL PostgreSQL.")
+    # Parametri dell'URL (es. sslmode=require dei servizi gestiti come Neon) passati al driver.
+    options = {key: values[-1] for key, values in parse_qs(parsed.query).items()}
     return {
         "ENGINE": "django.db.backends.postgresql",
         "NAME": parsed.path.lstrip("/"),
@@ -114,13 +123,16 @@ def _database_from_url(url: str) -> dict:
         "PASSWORD": unquote(parsed.password or ""),
         "HOST": parsed.hostname or "localhost",
         "PORT": str(parsed.port or 5432),
-        "CONN_MAX_AGE": 60,
+        "OPTIONS": options,
+        "CONN_MAX_AGE": env_int("DB_CONN_MAX_AGE", 60),
         "CONN_HEALTH_CHECKS": True,
         "ATOMIC_REQUESTS": False,
     }
 
 
-DATABASE_URL = env("DATABASE_URL", "")
+# Con Neon (integrazione Vercel) si usa la connessione diretta, senza pooler a transazioni:
+# lock di riga (SELECT … FOR UPDATE SKIP LOCKED) e migrazioni funzionano senza eccezioni.
+DATABASE_URL = env("DATABASE_URL_UNPOOLED", "") or env("DATABASE_URL", "")
 if not DATABASE_URL:
     raise ImproperlyConfigured("Impostare DATABASE_URL (vedi .env.example).")
 DATABASES = {"default": _database_from_url(DATABASE_URL)}
@@ -153,12 +165,26 @@ MEDIA_ROOT = Path(env("MEDIA_ROOT", str(BASE_DIR / "var" / "media")))
 MEDIA_URL = "/media/"
 MEDIA_ACCEL_REDIRECT_PREFIX = env("MEDIA_ACCEL_REDIRECT_PREFIX", "")
 
+# MEDIA_STORAGE=vercel-blob: file su Vercel Blob privato (anteprima su Vercel); altrimenti disco locale.
+MEDIA_STORAGE = env("MEDIA_STORAGE", "vercel-blob" if IS_VERCEL else "filesystem")
+# Su Vercel i file statici sono serviti da WhiteNoise leggendo direttamente le cartelle sorgente:
+# non serve collectstatic né il manifesto, che il pacchetto della funzione potrebbe non includere.
+STATIC_FROM_FINDERS = env_bool("STATIC_FROM_FINDERS", IS_VERCEL)
+WHITENOISE_USE_FINDERS = STATIC_FROM_FINDERS
+WHITENOISE_MAX_AGE = 3600 if STATIC_FROM_FINDERS else 60
+
 STORAGES = {
-    "default": {"BACKEND": "apps.media.storage.GatedMediaStorage"},
+    "default": {
+        "BACKEND": (
+            "apps.media.storage.VercelBlobStorage"
+            if MEDIA_STORAGE == "vercel-blob"
+            else "apps.media.storage.GatedMediaStorage"
+        )
+    },
     "staticfiles": {
         "BACKEND": (
             "whitenoise.storage.CompressedManifestStaticFilesStorage"
-            if IS_PRODUCTION
+            if IS_PRODUCTION and not STATIC_FROM_FINDERS
             else "django.contrib.staticfiles.storage.StaticFilesStorage"
         )
     },
@@ -184,7 +210,7 @@ if IS_PRODUCTION:
     SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
     SECURE_HSTS_SECONDS = env_int("SECURE_HSTS_SECONDS", 31536000)
     SECURE_HSTS_INCLUDE_SUBDOMAINS = False
-    SECURE_REDIRECT_EXEMPT = [r"^healthz/$"]
+    SECURE_REDIRECT_EXEMPT = [r"^healthz/$", r"^cron/"]
 
 # Cache: in memoria per processo. Le pagine non vengono messe in cache lato server;
 # i prezzi sono letti una volta per richiesta (vedi apps.rates.services).
@@ -194,6 +220,10 @@ CACHES = {"default": {"BACKEND": "django.core.cache.backends.locmem.LocMemCache"
 # sicurezza); «newsletter» per le campagne, su un flusso outbound dedicato.
 def _smtp_mailer(prefix: str, fallback: dict | None = None) -> dict:
     fallback = fallback or {}
+    backend = env(f"{prefix}BACKEND", "apps.mailqueue.backends.CaptureBackend" if IS_VERCEL else "django.core.mail.backends.smtp.EmailBackend")
+    if not backend.endswith("smtp.EmailBackend"):
+        # Backend senza connessione (es. raccolta nel gestionale per l'anteprima): nessuna opzione SMTP.
+        return {"BACKEND": backend}
     options = {
         "host": env(f"{prefix}HOST", fallback.get("host", "127.0.0.1")),
         "port": env_int(f"{prefix}PORT", fallback.get("port", 1025)),
@@ -203,18 +233,27 @@ def _smtp_mailer(prefix: str, fallback: dict | None = None) -> dict:
         "use_ssl": env_bool(f"{prefix}USE_SSL", False),
         "timeout": 20,
     }
-    return {"BACKEND": env(f"{prefix}BACKEND", "django.core.mail.backends.smtp.EmailBackend"), "OPTIONS": options}
+    return {"BACKEND": backend, "OPTIONS": options}
 
 
 _transactional = _smtp_mailer("EMAIL_")
 MAILERS = {
     "default": _transactional,
-    "newsletter": _smtp_mailer("NEWSLETTER_EMAIL_", _transactional["OPTIONS"]),
+    "newsletter": _smtp_mailer("NEWSLETTER_EMAIL_", _transactional.get("OPTIONS")),
 }
+# Senza worker permanente (Vercel) la coda viene elaborata subito dopo ogni operazione che la riempie,
+# oltre che dal cron giornaliero e dal pulsante «Elabora la coda» del gestionale.
+QUEUE_PROCESS_INLINE = env_bool("QUEUE_PROCESS_INLINE", IS_VERCEL)
+# Segreto inviato da Vercel Cron nell'intestazione Authorization.
+CRON_SECRET = env("CRON_SECRET", "")
+# Codice monouso per creare il primo amministratore quando non esiste ancora nessun account.
+BOOTSTRAP_CODE = env("BOOTSTRAP_CODE", "")
 DEFAULT_FROM_EMAIL = env("EMAIL_FROM_TRANSACTIONAL", "Residence Le Benedettine <lebenedettine@siglobal.it>")
 SERVER_EMAIL = DEFAULT_FROM_EMAIL
 # Vuoto = mittente newsletter non ancora approvato: le campagne reali restano bloccate.
-NEWSLETTER_FROM = env("NEWSLETTER_FROM", "" if IS_PRODUCTION else "Residence Le Benedettine <newsletter@anteprima.invalid>")
+NEWSLETTER_FROM = env(
+    "NEWSLETTER_FROM", "" if IS_PRODUCTION and not IS_VERCEL else "Residence Le Benedettine <newsletter@anteprima.invalid>"
+)
 EMAIL_WEBHOOK_SECRET = env("EMAIL_WEBHOOK_SECRET", "" if IS_PRODUCTION else "anteprima-webhook")
 
 # Wagtail

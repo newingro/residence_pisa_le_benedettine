@@ -249,6 +249,10 @@ def schedule(campaign: Campaign, user, *, when=None, expected_count: int) -> Cam
         ],
         ignore_conflicts=True,  # deduplicazione per indirizzo
     )
+    if not (when and when > now):
+        from apps.mailqueue.services import schedule_inline_processing
+
+        schedule_inline_processing()
     action = "benedettine.newsletter.programmata" if when and when > now else "benedettine.newsletter.inviata"
     audit(locked, action, user, {"destinatari": count, "quando": locked.scheduled_at.isoformat()})
     return locked

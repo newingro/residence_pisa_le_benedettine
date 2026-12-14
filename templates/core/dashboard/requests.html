@@ -8,5 +8,6 @@
   </tbody></table>
   {% else %}<p>Nessuna richiesta aperta.</p>{% endif %}
   <p><a href="{% url 'richieste:index' %}">Tutte le richieste</a></p>
+  <form method="post" action="{% url 'process_queue_now' %}">{% csrf_token %}<input type="hidden" name="next" value="/gestionale/"><button class="button button-small button-secondary" type="submit">Elabora la coda email adesso</button></form>
 </section>
 {% endif %}

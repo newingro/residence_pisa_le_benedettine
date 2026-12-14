@@ -1,0 +1,13 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "regions": ["fra1"],
+  "functions": {
+    "benedettine/wsgi.py": {
+      "maxDuration": 60,
+      "excludeFiles": "{tests/**,e2e/**,docs/**,deploy/**,var/**,Dockerfile,docker-compose.yml}"
+    }
+  },
+  "crons": [
+    { "path": "/cron/coda-email/", "schedule": "17 5 * * *" }
+  ]
+}

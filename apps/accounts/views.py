@@ -349,3 +349,50 @@ def users_add_redirect(request):
 
 def security_settings_changed(user, value):
     audit(SecuritySettings.load(), "benedettine.2fa.obbligo", user, {"obbligatoria": value})
+
+
+def _bootstrap_available() -> bool:
+    from django.conf import settings
+
+    return bool(settings.BOOTSTRAP_CODE) and not get_user_model().objects.exists()
+
+
+@sensitive_post_parameters("code", "password1", "password2")
+def bootstrap_admin(request):
+    """Primo amministratore senza invito: solo con il codice monouso e finché non esiste alcun account."""
+    import hmac
+
+    from django.conf import settings
+    from django.http import Http404
+
+    from .forms import BootstrapAdminForm
+    from .models import Role
+
+    if not _bootstrap_available():
+        raise Http404
+    ip = ratelimit.client_ip(request)
+    form = BootstrapAdminForm(request.POST or None)
+    if request.method == "POST":
+        if ratelimit.is_limited("bootstrap", ip, (5, 15 * 60)):
+            form.is_valid()
+            form.add_error(None, "Troppi tentativi. Riprova tra 15 minuti.")
+        elif form.is_valid():
+            if not hmac.compare_digest(form.cleaned_data["code"], settings.BOOTSTRAP_CODE):
+                ratelimit.hit("bootstrap", ip)
+                form.add_error("code", "Codice non valido.")
+            else:
+                with transaction.atomic():
+                    User = get_user_model()
+                    if User.objects.select_for_update().exists():
+                        raise Http404
+                    email = form.cleaned_data["email"].strip().lower()
+                    user = User.objects.create_user(
+                        username=email, email=email, password=form.cleaned_data["password1"],
+                        first_name=form.cleaned_data["first_name"], last_name=form.cleaned_data["last_name"],
+                    )
+                    services.apply_role(user, Role.ADMIN, can_send_newsletter=True)
+                    audit(user, "benedettine.utenti.primo_amministratore", user, {})
+                auth_login(request, user, backend="django.contrib.auth.backends.ModelBackend")
+                messages.success(request, "Account amministratore creato. Configura ora la verifica in due passaggi.")
+                return redirect("twofactor_setup")
+    return render(request, "accounts/bootstrap_admin.html", {"form": form})

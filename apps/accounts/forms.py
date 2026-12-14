@@ -75,3 +75,26 @@ class AcceptInvitationForm(forms.Form):
             except forms.ValidationError as exc:
                 self.add_error("password1", exc)
         return cleaned
+
+
+class BootstrapAdminForm(AcceptInvitationForm):
+    code = forms.CharField(
+        label="Codice di primo accesso",
+        widget=forms.PasswordInput(attrs={"autocomplete": "off"}),
+        help_text="Fornito da chi ha installato l'anteprima. Vale solo finché non esiste nessun account.",
+    )
+    first_name = forms.CharField(label="Nome", max_length=150)
+    last_name = forms.CharField(label="Cognome", max_length=150)
+    email = forms.EmailField(label="Email nominativa")
+
+    field_order = ["code", "first_name", "last_name", "email", "password1", "password2"]
+
+    def clean(self):
+        from django.contrib.auth import get_user_model
+
+        data = self.data
+        self.user_stub = get_user_model()(
+            username=data.get("email", ""), email=data.get("email", ""),
+            first_name=data.get("first_name", ""), last_name=data.get("last_name", ""),
+        )
+        return super().clean()

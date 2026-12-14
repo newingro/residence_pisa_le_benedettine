@@ -24,6 +24,7 @@ ACTIONS = {
     "benedettine.utenti.invito": ("Invito creato", "Invito creato"),
     "benedettine.utenti.invito_revocato": ("Invito revocato", "Invito revocato"),
     "benedettine.utenti.invito_accettato": ("Invito accettato", "Invito accettato"),
+    "benedettine.utenti.primo_amministratore": ("Primo amministratore creato", "Primo amministratore creato con il codice monouso"),
     "benedettine.2fa.attivata": ("2FA attivata", "Verifica in due passaggi attivata"),
     "benedettine.2fa.disattivata": ("2FA disattivata", "Verifica in due passaggi disattivata"),
     "benedettine.2fa.codici_rigenerati": ("Codici di recupero rigenerati", "Codici di recupero rigenerati"),
