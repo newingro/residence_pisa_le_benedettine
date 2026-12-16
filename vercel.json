@@ -8,6 +8,6 @@
     }
   },
   "crons": [
-    { "path": "/cron/coda-email/", "schedule": "17 5 * * *" }
+    { "path": "/cron/coda-email/", "schedule": "*/10 * * * *" }
   ]
 }

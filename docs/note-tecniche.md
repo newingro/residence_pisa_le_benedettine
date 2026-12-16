@@ -165,12 +165,12 @@ L'anteprima su Vercel serve a far provare sito e gestionale prima dell'installaz
 | Media | Vercel Blob **privato** (`BLOB_READ_WRITE_TOKEN`), letti sempre da `/media/…` con controllo di autorizzazione | volume `media` |
 | File statici | WhiteNoise dalle cartelle sorgente (`STATIC_FROM_FINDERS`) | `collectstatic` + WhiteNoise |
 | Email | trattenute nel gestionale: **Impostazioni › Posta dell'anteprima** | SMTP reale |
-| Coda email | elaborata subito dopo ogni invio, dal cron giornaliero `/cron/coda-email/` (solo produzione, protetto da `CRON_SECRET`) e dal pulsante «Elabora la coda email adesso» in bacheca | worker `run_worker` |
+| Coda email | elaborata subito dopo ogni invio, dal cron `/cron/coda-email/` ogni 10 minuti (solo produzione, protetto da `CRON_SECRET`) e dal pulsante «Elabora la coda email adesso» in bacheca | worker `run_worker` |
 | Build | `scripts/vercel_build.py`: migrazioni, `seed_anteprima` (idempotente), `check --deploy` | `migrate` all'avvio |
 
 - **Accesso**: protezione Vercel Authentication su tutti i domini `*.vercel.app` (solo chi è nel team Vercel, oppure con un link di condivisione temporaneo creato dalla dashboard).
 - **Primo amministratore**: pagina `/gestionale/primo-accesso/`, attiva solo se esiste `BOOTSTRAP_CODE` e non c'è ancora nessun account; dopo il primo account si disattiva. Le altre persone entrano con gli inviti.
 - **Variabili del progetto** `benedettine-gestionale`: `DJANGO_ENV=production`, `DJANGO_SECRET_KEY`, `CRON_SECRET`, `BOOTSTRAP_CODE` (riservate), `SITE_ENVIRONMENT_LABEL`, `BLOB_READ_WRITE_TOKEN` (dallo store Blob) e quelle create da Neon.
 - **Rami**: il ramo di produzione del progetto è `main`; ogni push su un altro ramo crea un'anteprima con URL proprio. Il cron di Vercel gira solo sulla distribuzione di produzione.
-- **Limiti del piano Hobby**: cron al massimo una volta al giorno; il piano Hobby è per uso non commerciale, quindi per un uso stabile con il cliente serve il piano Pro o l'installazione sul server Siglobal.
+- **Piano**: il team Vercel è sul piano Pro, che consente l'uso professionale e il cron della coda ogni 10 minuti (`vercel.json`). Con il piano Hobby il cron sarebbe limitato a una volta al giorno e l'uso dovrebbe restare non commerciale.
 - `pyproject.toml` (usato da Vercel) e `requirements.txt` (usato da Docker) devono elencare le stesse dipendenze: lo verifica il test `tests/test_vercel.py`.
