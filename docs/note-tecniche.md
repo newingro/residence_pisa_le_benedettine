@@ -141,7 +141,7 @@ Obbligo 2FA: dal gestionale (Impostazioni › Sicurezza degli accessi) oppure `m
 ## 9. Test
 
 ```bash
-pip install -r requirements-dev.txt && pytest           # 44 test (base dati di test creata da pytest-django)
+pip install -r requirements-dev.txt && pytest           # 52 test (base dati di test creata da pytest-django)
 ./e2e/start.sh                                          # ambiente separato: base dati benedettine_e2e, porta 8001, worker
 (cd e2e && npm install) && node e2e/run.js              # 60 verifiche Playwright + axe-core; report in e2e/output/
 ./e2e/worker_interruption.sh                            # interruzione reale del worker (richiede Mailpit su 1025/8025)
@@ -153,3 +153,24 @@ pip install -r requirements-dev.txt && pytest           # 44 test (base dati di 
 - Disponibilità in tempo reale e pagamenti online non sono gestiti: il modulo raccoglie richieste di preventivo; il pagamento avviene alla prenotazione con carta o bonifico, fuori dal sito.
 - Per i soggiorni a cavallo di due listini il sistema non calcola importi: segnala il caso al gestore.
 - Il preventivo registrato nella scheda richiesta è un importo congelato; il listino di riferimento è protetto dalla cancellazione.
+
+## 11. Anteprima protetta su Vercel
+
+L'anteprima su Vercel serve a far provare sito e gestionale prima dell'installazione sul server di Siglobal, che resta la destinazione di produzione richiesta dall'Ateneo. La stessa base di codice funziona nei due ambienti.
+
+| Elemento | Su Vercel | Sul server Siglobal |
+|---|---|---|
+| Applicazione | Funzione Python (preset Django, regione `fra1`), `benedettine/wsgi.py` | gunicorn |
+| Database | Neon (Marketplace Vercel), variabili `DATABASE_URL_UNPOOLED` / `DATABASE_URL` | PostgreSQL 16 |
+| Media | Vercel Blob **privato** (`BLOB_READ_WRITE_TOKEN`), letti sempre da `/media/…` con controllo di autorizzazione | volume `media` |
+| File statici | WhiteNoise dalle cartelle sorgente (`STATIC_FROM_FINDERS`) | `collectstatic` + WhiteNoise |
+| Email | trattenute nel gestionale: **Impostazioni › Posta dell'anteprima** | SMTP reale |
+| Coda email | elaborata subito dopo ogni invio, dal cron giornaliero `/cron/coda-email/` (solo produzione, protetto da `CRON_SECRET`) e dal pulsante «Elabora la coda email adesso» in bacheca | worker `run_worker` |
+| Build | `scripts/vercel_build.py`: migrazioni, `seed_anteprima` (idempotente), `check --deploy` | `migrate` all'avvio |
+
+- **Accesso**: protezione Vercel Authentication su tutti i domini `*.vercel.app` (solo chi è nel team Vercel, oppure con un link di condivisione temporaneo creato dalla dashboard).
+- **Primo amministratore**: pagina `/gestionale/primo-accesso/`, attiva solo se esiste `BOOTSTRAP_CODE` e non c'è ancora nessun account; dopo il primo account si disattiva. Le altre persone entrano con gli inviti.
+- **Variabili del progetto** `benedettine-gestionale`: `DJANGO_ENV=production`, `DJANGO_SECRET_KEY`, `CRON_SECRET`, `BOOTSTRAP_CODE` (riservate), `SITE_ENVIRONMENT_LABEL`, `BLOB_READ_WRITE_TOKEN` (dallo store Blob) e quelle create da Neon.
+- **Rami**: il ramo di produzione del progetto è `main`; ogni push su un altro ramo crea un'anteprima con URL proprio. Il cron di Vercel gira solo sulla distribuzione di produzione.
+- **Limiti del piano Hobby**: cron al massimo una volta al giorno; il piano Hobby è per uso non commerciale, quindi per un uso stabile con il cliente serve il piano Pro o l'installazione sul server Siglobal.
+- `pyproject.toml` (usato da Vercel) e `requirements.txt` (usato da Docker) devono elencare le stesse dipendenze: lo verifica il test `tests/test_vercel.py`.

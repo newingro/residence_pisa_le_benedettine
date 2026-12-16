@@ -15,6 +15,10 @@ Sito pubblico della foresteria dell'Università di Pisa e gestionale con cui Sig
 | Siglobal e UniPi | [Scheda tecnica compilabile](docs/scheda-tecnica-siglobal-unipi.md) (anche in [Word](docs/scheda-tecnica-siglobal-unipi.docx)) |
 | Tutti | [Riepilogo di consegna e verifiche aperte](docs/riepilogo-consegna.md) · [Esiti delle verifiche di accessibilità](docs/verifiche-accessibilita.md) |
 
+## Anteprima protetta su Vercel
+
+Il progetto Vercel `benedettine-gestionale` pubblica un'anteprima protetta da Vercel Authentication. Usa Neon come database, Vercel Blob privato per i media e trattiene le email nel gestionale. Dettagli in [note tecniche §11](docs/note-tecniche.md#11-anteprima-protetta-su-vercel).
+
 ## Anteprima locale in 5 minuti
 
 Requisiti: Python 3.13, PostgreSQL 16 (con l'estensione `btree_gist` disponibile), facoltativo [Mailpit](https://mailpit.axllent.org/) come raccoglitore email di prova.
@@ -47,7 +51,7 @@ Gli asset del kit, se disponibili, si importano nella mediateca privata con `pyt
 ## Verifiche
 
 ```bash
-pytest                                   # 44 test: listini, richieste, newsletter, 2FA, media, contenuti
+pytest                                   # 52 test: listini, richieste, newsletter, 2FA, media, contenuti
 ./e2e/start.sh && node e2e/run.js        # 60 verifiche nel browser a 360/320/1280 px + axe-core (vedi e2e/)
 ./e2e/worker_interruption.sh             # kill -9 del worker durante una campagna: nessun doppio invio
 ```
