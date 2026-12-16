@@ -1,0 +1,28 @@
+{% load static site_tags page_tags media_tags wagtailcore_tags %}
+{% main_menu as menu %}{% site_root as root %}{% page_url_by_type "request" "individuale" as request_url %}
+<header class="site-header">
+  <div class="container">
+    <a class="brand" href="/" {% if page.pk == root.pk %}aria-current="page"{% endif %}>
+      {% if site_info.logo_light %}<span class="brand-logo">{% picture site_info.logo_light "logo" sizes="120px" alt="" loading="eager" %}</span>{% endif %}
+      <span class="brand-text"><span class="brand-name">Residence Le Benedettine</span><span class="brand-sub">Foresteria dell'Università di Pisa</span></span>
+    </a>
+    <button class="nav-toggle" type="button" data-nav-toggle aria-expanded="false" aria-controls="menu-principale">{% svg_icon "menu" %}<span data-nav-label>Menu</span></button>
+    <nav class="main-nav" id="menu-principale" aria-label="Menu principale" data-open="true">
+      <ul>
+        {% for item in menu %}
+          <li><a href="{% pageurl item %}" {% if item.pk == page.pk %}aria-current="page"{% endif %}>{{ item.title }}{% if not item.live %} <span class="badge-draft">bozza</span>{% endif %}</a></li>
+        {% endfor %}
+        {% if request_url %}<li class="nav-cta"><a href="{{ request_url }}">Richiedi disponibilità</a></li>{% endif %}
+      </ul>
+    </nav>
+  </div>
+  {% if site_info %}
+  <div class="info-strip on-dark">
+    <div class="container">
+      <p class="item">{% svg_icon "clock" %}<span>Apertura e check-in <strong>{{ site_info.checkin_hours }}</strong></span></p>
+      <p class="item">{% svg_icon "pin" %}<span>{{ site_info.full_address }}</span></p>
+      {% if site_info.reception_phone %}<p class="item">{% svg_icon "phone" %}<a href="{{ site_info.reception_phone_href }}">Reception {{ site_info.reception_phone }}</a></p>{% endif %}
+    </div>
+  </div>
+  {% endif %}
+</header>

@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Disiscrizione · Residence Le Benedettine{% endblock %}
+{% block content %}
+<div class="section"><div class="container prose">
+  {% if invalid %}
+    <h1>Collegamento non valido</h1><p>Il collegamento non è valido. Se continui a ricevere email indesiderate scrivi all'indirizzo indicato nel messaggio.</p>
+  {% elif done %}
+    <div class="success-panel" role="status"><h1>Disiscrizione completata</h1><p>L'indirizzo {{ email }} non riceverà più la newsletter.</p></div>
+  {% else %}
+    <h1>Disiscrizione dalla newsletter</h1>
+    <p>Confermi di non voler più ricevere la newsletter all'indirizzo <strong>{{ email }}</strong>?</p>
+    <form method="post">{% csrf_token %}<button class="button" type="submit">Conferma la disiscrizione</button></form>
+  {% endif %}
+</div></div>
+{% endblock %}

@@ -1,0 +1,3 @@
+{% load site_tags %}{% if value.document.is_public or preview_drafts or request.is_preview %}
+<p class="doc-link">{% svg_icon "doc" %}<span><a href="{{ value.document.url }}">{{ value.label }}</a> <span class="small muted">({{ value.document.file_extension|upper }}{% if value.document.version_label %}, {{ value.document.version_label }}{% endif %})</span>{% if not value.document.is_public %} <span class="badge-draft">documento non pubblicato</span>{% endif %}{% if value.description %}<br><span class="small">{{ value.description }}</span>{% endif %}</span></p>
+{% endif %}

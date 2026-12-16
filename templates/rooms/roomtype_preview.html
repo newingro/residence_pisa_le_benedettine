@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="section"><div class="container">
+  <h1>Anteprima della scheda</h1>
+  <ul class="room-grid"><li>{% include "includes/room_card.html" with room=room snapshot=snapshot request_url="#" %}</li></ul>
+</div></div>
+{% endblock %}

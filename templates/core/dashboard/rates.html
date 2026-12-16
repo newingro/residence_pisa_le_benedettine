@@ -1,0 +1,10 @@
+{% load site_tags %}{% if not hidden %}
+<section class="panel bdt-panel" aria-labelledby="bdt-rates">
+  <h2 id="bdt-rates">Tariffe in vigore e prossime variazioni</h2>
+  {% if current %}{% for pl in current %}<p><strong>In vigore:</strong> <a href="{% url 'rates_detail' pl.pk %}">{{ pl.name }}</a> · {{ pl.period_display }} · ribasso {{ pl.discount_display }}</p>{% endfor %}
+  {% else %}<p class="help-block help-warning"><strong>Nessun listino pubblicato in vigore oggi:</strong> il sito mostra «Tariffe in aggiornamento».</p>{% endif %}
+  {% for pl in upcoming %}<p><strong>Programmato:</strong> <a href="{% url 'rates_detail' pl.pk %}">{{ pl.name }}</a> · {{ pl.period_display }}</p>{% endfor %}
+  {% for pl in drafts %}<p><span class="w-status">Bozza</span> <a href="{% url 'rates_detail' pl.pk %}">{{ pl.name }}</a> · {{ pl.period_display }}</p>{% endfor %}
+  <p><a href="{% url 'rates_index' %}">Gestisci le tariffe</a></p>
+</section>
+{% endif %}

@@ -1,0 +1,24 @@
+{% autoescape off %}Nuova richiesta di soggiorno: {{ stay.reference }}
+Tipo: {{ stay.get_kind_display }}
+Ricevuta il: {{ stay.created_at|date:"d/m/Y H:i" }}
+
+{% if stay.kind == "dipartimento" %}Dipartimento/struttura: {{ stay.department }}
+Referente: {{ stay.contact_name }}
+Email referente: {{ stay.email }}
+Ospiti: {{ stay.guests }} · Camere: {{ stay.rooms }}
+Tipologie preferite: {{ stay.preferences|default:"nessuna indicazione" }}
+{% else %}Nome e cognome: {{ stay.full_name }}
+Email: {{ stay.email }}
+Categoria: {{ stay.get_category_display }}
+Afferenza: {{ stay.affiliation }}
+Camera preferita: {{ stay.preferred_room.name|default:"nessuna preferenza" }}
+{% endif %}Arrivo: {{ stay.arrival|date:"d/m/Y" }} · Partenza: {{ stay.departure|date:"d/m/Y" }} ({{ stay.nights }} nott{% if stay.nights == 1 %}e{% else %}i{% endif %})
+{% if stay.spans_price_lists %}
+ATTENZIONE: il soggiorno è a cavallo di due listini. Preventivo a cura del gestore.
+{% endif %}
+Note del richiedente:
+{{ stay.notes|default:"—" }}
+
+Gestisci la richiesta nel gestionale: Richieste › {{ stay.reference }}
+Rispondendo a questa email scrivi direttamente al richiedente.
+{% endautoescape %}

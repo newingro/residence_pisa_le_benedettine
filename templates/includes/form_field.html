@@ -1,0 +1,23 @@
+{% load site_tags %}{% with f=field %}{% if f.is_hidden %}{{ f }}{% else %}
+<div class="field{% if f.errors %} field--error{% endif %}" id="campo-{{ f.html_name }}">
+  {% if f.field.widget.input_type == "checkbox" and not f.field.widget.allow_multiple_selected %}
+    {% if f.errors %}<p class="field-error" id="{{ f.auto_id }}-errore">{% for e in f.errors %}<span>Errore: {{ e }}</span>{% endfor %}</p>{% endif %}
+    <div class="choice">
+      <input type="checkbox" name="{{ f.html_name }}" id="{{ f.auto_id }}" {% if f.value %}checked{% endif %}{% if f.field.required %} required aria-required="true"{% endif %}{% if f.errors %} aria-invalid="true" aria-describedby="{{ f.auto_id }}-errore"{% endif %}>
+      <label for="{{ f.auto_id }}">{{ f.label }}{% if extra_label %} {{ extra_label }}{% endif %}</label>
+    </div>
+  {% elif f.field.widget.allow_multiple_selected or f.field.widget.input_type == "radio" %}
+    <fieldset{% if f.help_text %} aria-describedby="{{ f.auto_id }}-aiuto"{% endif %}>
+      <legend>{{ f.label }}{% if not f.field.required %} <span class="optional">(facoltativo)</span>{% endif %}</legend>
+      {% if f.help_text %}<span class="hint" id="{{ f.auto_id }}-aiuto">{{ f.help_text }}</span>{% endif %}
+      {% if f.errors %}<p class="field-error">{% for e in f.errors %}<span>Errore: {{ e }}</span>{% endfor %}</p>{% endif %}
+      {% for choice in f %}<div class="choice">{{ choice.tag }}<label for="{{ choice.id_for_label }}">{{ choice.choice_label }}</label></div>{% endfor %}
+    </fieldset>
+  {% else %}
+    <label for="{{ f.auto_id }}">{{ f.label }}{% if not f.field.required %} <span class="optional">(facoltativo)</span>{% endif %}</label>
+    {% if f.help_text %}<span class="hint" id="{{ f.auto_id }}-aiuto">{{ f.help_text }}</span>{% endif %}
+    {% if f.errors %}<p class="field-error" id="{{ f.auto_id }}-errore">{% for e in f.errors %}<span>Errore: {{ e }}</span>{% endfor %}</p>{% endif %}
+    {% render_input f %}
+  {% endif %}
+</div>
+{% endif %}{% endwith %}

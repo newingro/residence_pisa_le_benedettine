@@ -1,0 +1,22 @@
+{% extends "admin_custom/base.html" %}
+{% block main %}
+<p><span class="w-status{% if active %} w-status--primary{% endif %}">{{ account_status }}</span></p>
+<p>Impostazione per il personale: <strong>{{ global_status }}</strong>.</p>
+{% if active %}
+  <p>Codici di recupero ancora utilizzabili: <strong>{{ remaining }}</strong>.</p>
+  <form method="post" action="{% url 'twofactor_regenerate' %}" class="bdt-confirm">{% csrf_token %}
+    <label class="w-field__label" for="regen-code">Codice attuale dell'app (6 cifre)</label>
+    <input id="regen-code" name="code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6">
+    <p><button class="button button-secondary" type="submit">Rigenera i codici di recupero</button></p>
+  </form>
+  {% if not enforced %}
+  <form method="post" action="{% url 'twofactor_disable' %}" class="bdt-confirm">{% csrf_token %}
+    <label class="w-field__label" for="dis-code">Codice attuale dell'app (6 cifre)</label>
+    <input id="dis-code" name="code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6">
+    <p><button class="button no" type="submit">Disattiva la 2FA su questo account</button></p>
+  </form>
+  {% endif %}
+{% else %}
+  <p><a class="button" href="{% url 'twofactor_setup' %}">Attiva la verifica in due passaggi</a></p>
+{% endif %}
+{% endblock %}

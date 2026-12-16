@@ -1,0 +1,12 @@
+{% extends "accounts/_auth_base.html" %}
+{% load wagtailadmin_tags %}
+{% block titletag %}Codice di recupero{% endblock %}
+{% block heading %}Codice di recupero{% endblock %}
+{% block body %}
+<p>Inserisci uno dei codici di recupero salvati quando hai attivato la 2FA. Ogni codice vale una sola volta. Se non li hai più, chiedi a un amministratore la reimpostazione: l'operazione viene registrata.</p>
+<form method="post" class="login-form" novalidate>{% csrf_token %}<input type="hidden" name="next" value="{{ next }}">
+  {% formattedfield form.code %}
+  <footer class="form-actions"><button type="submit" class="button">Accedi con il codice di recupero</button></footer>
+</form>
+<p><a href="{% url 'twofactor_verify' %}?next={{ next|urlencode }}">Torna al codice dell'app</a></p>
+{% endblock %}

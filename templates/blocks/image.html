@@ -1,0 +1,4 @@
+{% load media_tags %}{% picture value.image "wide" sizes="(max-width: 800px) 100vw, 46rem" as img_html %}
+{% if img_html %}<figure class="{% if value.size == 'wide' %}wide{% else %}prose{% endif %}">{{ img_html }}
+{% if value.caption or value.show_credit and value.image.credit %}<figcaption>{{ value.caption }}{% if value.show_credit and value.image.credit %} <span class="credit">{{ value.image.credit }}</span>{% endif %}</figcaption>{% endif %}
+</figure>{% endif %}

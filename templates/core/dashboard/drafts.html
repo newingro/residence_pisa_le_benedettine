@@ -1,0 +1,8 @@
+<section class="panel bdt-panel" aria-labelledby="bdt-drafts">
+  <h2 id="bdt-drafts">Contenuti in bozza</h2>
+  {% if pages or snippets %}<ul>
+    {% for p in pages %}<li><a href="{% url 'wagtailadmin_pages:edit' p.pk %}">{{ p.title }}</a> · {% if p.live %}modifiche non pubblicate{% else %}pagina mai pubblicata{% endif %}</li>{% endfor %}
+    {% for label, url in snippets %}<li><a href="{{ url }}">{{ label }}</a> · modifiche non pubblicate</li>{% endfor %}
+  </ul>{% else %}<p>Nessuna bozza in sospeso.</p>{% endif %}
+  {% if pending_media %}<p class="help-block help-warning">{{ pending_media }} immagini in attesa di autorizzazione o da sostituire: visibili solo in anteprima. <a href="{% url 'wagtailimages:index' %}">Apri la Mediateca</a></p>{% endif %}
+</section>

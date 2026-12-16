@@ -1,0 +1,10 @@
+{% extends "admin_custom/base.html" %}
+{% load wagtailadmin_tags %}
+{% block main %}
+<p>Procedura di recupero amministrativa per <strong>{{ target.get_full_name|default:target.email }}</strong> ({{ target.email }}). Rimuove app autenticatrice e codici di recupero: la persona dovrà configurarli di nuovo. L'operazione e il motivo restano nel registro attività e la persona riceve un avviso email.</p>
+<form method="post" class="bdt-confirm" novalidate>{% csrf_token %}
+  {% formattedfield form.reason %}
+  {% formattedfield form.confirm %}
+  <button class="button no" type="submit">Reimposta la 2FA</button>
+</form>
+{% endblock %}

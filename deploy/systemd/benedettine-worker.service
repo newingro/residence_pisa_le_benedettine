@@ -1,0 +1,15 @@
+[Unit]
+Description=Residence Le Benedettine · worker email e newsletter
+After=network.target postgresql.service benedettine-web.service
+
+[Service]
+User=benedettine
+WorkingDirectory=/srv/benedettine
+EnvironmentFile=/srv/benedettine/.env
+ExecStart=/srv/benedettine/.venv/bin/python manage.py run_worker
+KillSignal=SIGTERM
+TimeoutStopSec=60
+Restart=always
+
+[Install]
+WantedBy=multi-user.target

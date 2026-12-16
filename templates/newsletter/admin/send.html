@@ -1,0 +1,47 @@
+{% extends "admin_custom/base.html" %}
+{% block main %}
+<p><a href="{% url 'wagtailsnippets_newsletter_campaign:list' %}">← Tutte le campagne</a> · <a href="{% url 'wagtailsnippets_newsletter_campaign:edit' campaign.pk %}">Modifica contenuto e anteprima</a></p>
+<div class="bdt-status-line"><span class="w-status{% if campaign.status != 'bozza' %} w-status--primary{% endif %}">{{ campaign.get_status_display }}</span><span>Oggetto: <strong>{{ campaign.subject }}</strong></span>{% if campaign.scheduled_at %}<span>Invio: {{ campaign.scheduled_at|date:"d/m/Y H:i" }}</span>{% endif %}</div>
+{% if not sender_ready %}<p class="help-block help-critical">Mittente newsletter non configurato: le campagne reali richiedono mittente approvato e provider (vedi note tecniche).</p>{% endif %}
+{% if not can_send %}<p class="help-block help-warning">Puoi preparare la campagna, ma l'invio di prove e campagne richiede il permesso «Invio newsletter».</p>{% endif %}
+
+{% if campaign.status == "bozza" %}
+<section class="bdt-section">
+  <h2>1. Invia una prova</h2>
+  {% if test_recipients %}
+  <form method="post">{% csrf_token %}<input type="hidden" name="action" value="test">
+    <label class="w-field__label" for="test-to">Indirizzo autorizzato</label>
+    <select id="test-to" name="to">{% for a in test_recipients %}<option>{{ a }}</option>{% endfor %}</select>
+    <p><button class="button button-secondary" type="submit" {% if not can_send %}disabled{% endif %}>Invia la prova</button></p>
+  </form>
+  {% else %}<p class="help">Nessun indirizzo autorizzato: aggiungilo in Impostazioni › Newsletter.</p>{% endif %}
+</section>
+<section class="bdt-section">
+  <h2>2. Programma o invia</h2>
+  <p>Destinatari attuali: <strong>{{ eligible_count }} iscritti confermati</strong> ({{ campaign.get_audience_display|lower }}). Iscrizione e soppressioni vengono verificate di nuovo al momento dell'invio: chi si disiscrive dopo la programmazione viene escluso.</p>
+  <form method="post" class="bdt-confirm">{% csrf_token %}<input type="hidden" name="action" value="schedule"><input type="hidden" name="expected_count" value="{{ eligible_count }}">
+    <fieldset><legend class="w-field__label">Quando</legend>
+      <p><label><input type="radio" name="mode" value="now" checked> Invia ora</label></p>
+      <p><label><input type="radio" name="mode" value="later"> Programma per</label> <label class="visually-hidden" for="when">Data e ora</label><input id="when" type="datetime-local" name="when" min="{{ now|date:'Y-m-d\TH:i' }}"></p>
+    </fieldset>
+    <p><label><input type="checkbox" name="confirm" value="1" required> Confermo l'invio a <strong>{{ eligible_count }}</strong> destinatari.</label></p>
+    <button class="button" type="submit" {% if not can_send or not eligible_count %}disabled{% endif %}>Conferma</button>
+  </form>
+</section>
+{% elif campaign.status == "programmata" %}
+<section class="bdt-section"><h2>Programmata</h2><p>{{ campaign.confirmed_recipient_count }} destinatari confermati, invio il {{ campaign.scheduled_at|date:"d/m/Y H:i" }}.</p>
+  <form method="post">{% csrf_token %}<input type="hidden" name="action" value="cancel"><button class="button no" type="submit" {% if not can_send %}disabled{% endif %}>Annulla la programmazione</button></form></section>
+{% endif %}
+
+<section class="bdt-section">
+  <h2>Esiti per destinatario</h2>
+  <p class="help">«Accettato» significa che il server di posta ha preso in carico il messaggio; «Consegnato», «Rimbalzo» e «Reclamo» arrivano dagli esiti del provider.</p>
+  {% if stats %}<ul>{% for code, label, n in stats %}<li>{{ label }}: <strong>{{ n }}</strong></li>{% endfor %}</ul>{% endif %}
+  {% if page.object_list %}
+  <table class="listing"><thead><tr><th>Email</th><th>Stato</th><th>Dettaglio</th></tr></thead><tbody>
+  {% for r in page %}<tr><td>{{ r.email }}</td><td>{{ r.get_status_display }}</td><td class="help">{{ r.excluded_reason|default:r.provider_detail }}{% if r.last_error %} {{ r.last_error }}{% endif %}</td></tr>{% endfor %}
+  </tbody></table>
+  {% if page.has_other_pages %}<p>{% if page.has_previous %}<a href="?p={{ page.previous_page_number }}">← Precedenti</a>{% endif %} Pagina {{ page.number }} di {{ page.paginator.num_pages }} {% if page.has_next %}<a href="?p={{ page.next_page_number }}">Successivi →</a>{% endif %}</p>{% endif %}
+  {% else %}<p class="help">Nessun invio ancora.</p>{% endif %}
+</section>
+{% endblock %}

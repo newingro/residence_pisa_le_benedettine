@@ -1,0 +1,44 @@
+{% load static site_tags media_tags wagtailcore_tags %}
+<footer class="site-footer on-dark">
+  <div class="container">
+    {% if site_info.logo_dark %}<div class="footer-logo">{% picture site_info.logo_dark "logo" sizes="140px" alt="Università di Pisa" %}</div>{% endif %}
+    <div class="footer-grid">
+      <section aria-labelledby="footer-residence">
+        <h2 id="footer-residence">Residence Le Benedettine</h2>
+        <p>Foresteria dell'Università di Pisa</p>
+        {% if site_info %}
+        <p>{{ site_info.full_address }}</p>
+        <p>Apertura e check-in {{ site_info.checkin_hours }}</p>
+        {% if site_info.reception_phone %}<p>Reception: <a href="{{ site_info.reception_phone_href }}">{{ site_info.reception_phone }}</a></p>{% endif %}
+        {% if site_info.cin %}<p>CIN {{ site_info.cin }}</p>{% endif %}
+        {% endif %}
+      </section>
+      {% if site_info %}
+      <section aria-labelledby="footer-gestore">
+        <h2 id="footer-gestore">Gestione</h2>
+        <p><strong>{{ site_info.company_name }}</strong></p>
+        <p>Sede legale: {{ site_info.company_address }}</p>
+        <p>C.F. e P.IVA {{ site_info.company_vat }}</p>
+        {% if site_info.company_phone %}<p>Telefono: <a href="{{ site_info.company_phone_href }}">{{ site_info.company_phone }}</a></p>{% endif %}
+        <p>Email: <a href="mailto:{{ site_info.operational_email }}">{{ site_info.operational_email }}</a></p>
+        <p>PEC: <a href="mailto:{{ site_info.pec }}">{{ site_info.pec }}</a></p>
+        <p><a href="{{ site_info.company_website }}" rel="noopener">Sito di {{ site_info.company_name }}<span class="visually-hidden"> (sito esterno)</span></a></p>
+      </section>
+      <nav aria-labelledby="footer-testi">
+        <h2 id="footer-testi">Informazioni</h2>
+        <ul>
+          {% for block in site_info.footer_links %}
+            {% if block.value.page %}{% if block.value.page.live or preview_drafts %}<li><a href="{% pageurl block.value.page %}">{{ block.value.label }}</a></li>{% endif %}
+            {% elif block.value.url %}<li><a href="{{ block.value.url }}" rel="noopener">{{ block.value.label }}</a></li>{% endif %}
+          {% endfor %}
+        </ul>
+      </nav>
+      {% endif %}
+    </div>
+    {% if site_info.gender_equality_text %}
+    <div class="footer-legal">
+      <p>{{ site_info.gender_equality_text }}{% if site_info.gender_equality_url %} <a href="{{ site_info.gender_equality_url }}" rel="noopener">Certificazione per la parità di genere di Copma scpa (PDF)<span class="visually-hidden">, sito esterno</span></a>{% endif %}</p>
+    </div>
+    {% endif %}
+  </div>
+</footer>

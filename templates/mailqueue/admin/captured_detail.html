@@ -1,0 +1,17 @@
+{% extends "admin_custom/base.html" %}
+{% block main %}
+<p><a href="{% url 'posta_anteprima:index' %}">← Tutta la posta dell'anteprima</a></p>
+<p class="help-block help-info">Email trattenuta dall'anteprima: non è stata recapitata. I collegamenti (conferma newsletter, inviti, disiscrizione) funzionano normalmente.</p>
+<dl class="bdt-dl">
+  <dt>Destinatari</dt><dd>{{ email.to }}</dd>
+  <dt>Mittente</dt><dd>{{ email.from_email }}</dd>
+  <dt>Flusso</dt><dd>{{ email.mailer }}</dd>
+  <dt>Ricevuta il</dt><dd>{{ email.created_at|date:"d/m/Y H:i" }}</dd>
+</dl>
+<h2>Testo</h2>
+<pre class="bdt-mail-text">{{ email.body_text|urlize }}</pre>
+{% if email.body_html %}
+<h2>Versione HTML</h2>
+<iframe class="bdt-mail-html" title="Versione HTML dell'email" src="{% url 'captured_email_html' email.pk %}" sandbox="allow-popups allow-popups-to-escape-sandbox"></iframe>
+{% endif %}
+{% endblock %}

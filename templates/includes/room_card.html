@@ -1,0 +1,22 @@
+{% load site_tags media_tags page_tags %}
+<article class="room-card" aria-labelledby="camera-{{ room.code }}">
+  <div class="media">{% picture room.photo "card" sizes="(max-width: 700px) 100vw, 33vw" css_class="room-photo" %}</div>
+  <div class="body">
+    <h3 id="camera-{{ room.code }}">{{ room.name }}{% if room.has_unpublished_changes and preview_drafts %} <span class="badge-draft">bozza</span>{% endif %}</h3>
+    {% if room.short_description %}<p>{{ room.short_description }}</p>{% endif %}
+    <ul class="features" aria-label="Dotazioni">
+      <li>{% svg_icon "user" %}{{ room.occupancy_label }}</li>
+      {% if room.private_bathroom %}<li>{% svg_icon "bath" %}Bagno privato</li>{% endif %}
+      <li>{% svg_icon "kitchen" %}{% if room.kitchenette %}Angolo cottura{% else %}Senza angolo cottura{% endif %}</li>
+      {% if room.bed_info %}<li>{{ room.bed_info }}</li>{% endif %}
+    </ul>
+    {% with rates=snapshot|room_rates:room %}
+    {% if rates.rates %}
+    <dl class="rates" aria-label="Prezzi per camera">
+      {% for code, label, cents in rates.rates %}<div><dt>{{ label }}</dt><dd data-duration="{{ code }}">{{ cents|euro }}</dd></div>{% endfor %}
+    </dl>
+    {% else %}<p class="muted">Tariffe in aggiornamento.</p>{% endif %}
+    {% endwith %}
+    {% if request_url %}<a class="button" href="{{ request_url }}?camera={{ room.code }}#modulo">Richiedi questa camera<span class="visually-hidden">: {{ room.name }}</span></a>{% endif %}
+  </div>
+</article>

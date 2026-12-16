@@ -1,0 +1,64 @@
+{% extends "admin_custom/base.html" %}
+{% load site_tags %}
+{% block main %}
+<p><a href="{% url 'richieste:index' %}">← Tutte le richieste</a></p>
+<div class="bdt-status-line"><span class="w-status{% if stay.status == 'nuova' %} w-status--primary{% endif %}">{{ stay.get_status_display }}</span><span>{{ stay.get_kind_display }}</span><span>Ricevuta il {{ stay.created_at|date:"d/m/Y H:i" }}</span></div>
+{% if stay.spans_price_lists %}<p class="help-block help-warning"><strong>Soggiorno a cavallo di due listini:</strong> il preventivo va predisposto dal gestore finché la regola non è concordata.</p>{% endif %}
+<div class="bdt-columns">
+  <div>
+    <h2>Dati della richiesta</h2>
+    <dl class="bdt-dl">
+      {% if stay.kind == "dipartimento" %}
+        <dt>Dipartimento</dt><dd>{{ stay.department }}</dd>
+        <dt>Referente</dt><dd>{{ stay.contact_name }}</dd>
+        <dt>Email</dt><dd><a href="mailto:{{ stay.email }}?subject={{ stay.reference|urlencode }}">{{ stay.email }}</a></dd>
+        <dt>Ospiti / camere</dt><dd>{{ stay.guests }} / {{ stay.rooms }}</dd>
+        <dt>Tipologie preferite</dt><dd>{{ stay.preferences|default:"—" }}</dd>
+      {% else %}
+        <dt>Nome</dt><dd>{{ stay.full_name }}</dd>
+        <dt>Email</dt><dd><a href="mailto:{{ stay.email }}?subject={{ stay.reference|urlencode }}">{{ stay.email }}</a></dd>
+        <dt>Categoria</dt><dd>{{ stay.get_category_display }}</dd>
+        <dt>Afferenza</dt><dd>{{ stay.affiliation }}</dd>
+        <dt>Camera preferita</dt><dd>{{ stay.preferred_room.name|default:"Nessuna preferenza" }}</dd>
+      {% endif %}
+      <dt>Soggiorno</dt><dd>{{ stay.arrival|date:"d/m/Y" }} → {{ stay.departure|date:"d/m/Y" }} ({{ stay.nights }} notti)</dd>
+      <dt>Note</dt><dd>{{ stay.notes|linebreaksbr|default:"—" }}</dd>
+      <dt>Informativa</dt><dd>{{ stay.privacy_version }}</dd>
+      <dt>Tariffe indicative alla richiesta</dt><dd>{% if stay.price_snapshot.tariffe %}{% for k, v in stay.price_snapshot.tariffe.items %}{{ k }} {{ v }}{% if not forloop.last %} · {% endif %}{% endfor %}{% else %}—{% endif %}{% for l in stay.price_snapshot.listini %}<br><span class="help">Listino: {{ l.nome }}</span>{% endfor %}</dd>
+    </dl>
+
+    <h2>Note interne</h2>
+    {% for n in notes %}<div class="bdt-note"><p>{{ n.text|linebreaksbr }}</p><p class="help">{{ n.author.get_full_name|default:n.author.email }} · {{ n.created_at|date:"d/m/Y H:i" }}</p></div>{% empty %}<p class="help">Nessuna nota.</p>{% endfor %}
+    {% if can_change %}
+    <form method="post">{% csrf_token %}<input type="hidden" name="action" value="note">
+      <div class="w-field__wrapper"><label class="w-field__label" for="note-text">Nuova nota interna (non visibile al richiedente)</label><textarea id="note-text" name="text" rows="3"></textarea></div>
+      <button class="button button-secondary" type="submit">Aggiungi nota</button></form>
+    {% endif %}
+  </div>
+  <div>
+    {% if can_change %}
+    <h2>Stato</h2>
+    <form method="post">{% csrf_token %}<input type="hidden" name="action" value="status">
+      <label class="w-field__label" for="status-select">Stato della richiesta</label>
+      <select id="status-select" name="status">{% for code, label in statuses %}<option value="{{ code }}"{% if code == stay.status %} selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+      <p><button class="button" type="submit">Aggiorna stato</button></p>
+    </form>
+    <h2>Preventivo emesso</h2>
+    <form method="post">{% csrf_token %}<input type="hidden" name="action" value="quote">
+      <label class="w-field__label" for="quote-amount">Importo totale (euro)</label>
+      <input id="quote-amount" name="quote_amount" type="text" inputmode="decimal" value="{{ stay.quote_amount_cents|euro_number }}">
+      <label class="w-field__label" for="quote-list">Listino di riferimento</label>
+      <select id="quote-list" name="quote_price_list"><option value="">—</option>{% for pl in price_lists %}<option value="{{ pl.pk }}"{% if stay.quote_price_list_id == pl.pk %} selected{% endif %}>{{ pl.name }} ({{ pl.period_display }})</option>{% endfor %}</select>
+      <p class="help">L'importo registrato non cambia se il listino viene modificato in seguito.</p>
+      <p><button class="button button-secondary" type="submit">Registra preventivo</button></p>
+    </form>
+    {% endif %}
+    <h2>Email</h2>
+    <table class="listing"><thead><tr><th>Messaggio</th><th>Stato</th></tr></thead><tbody>
+    {% for e in emails %}<tr><td>{{ e.get_kind_display }}<br><span class="help">{{ e.to }} · tentativi {{ e.attempts }}</span>{% if e.last_error %}<br><span class="help help-critical">{{ e.last_error }}</span>{% endif %}</td>
+      <td>{{ e.get_status_display }}{% if can_change and e.status in "fallito incerto da_ritentare" %}<form method="post">{% csrf_token %}<input type="hidden" name="action" value="retry"><input type="hidden" name="email_id" value="{{ e.pk }}"><button class="button button-small button-secondary" type="submit">Ritenta l'invio</button></form>{% endif %}</td></tr>
+    {% endfor %}</tbody></table>
+    <p class="help">Un mancato invio non elimina la richiesta: resta registrata qui.</p>
+  </div>
+</div>
+{% endblock %}

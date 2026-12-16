@@ -1,0 +1,15 @@
+# Installazione senza Docker: copiare in /etc/systemd/system/ e adattare i percorsi.
+[Unit]
+Description=Residence Le Benedettine · sito e gestionale (gunicorn)
+After=network.target postgresql.service
+
+[Service]
+User=benedettine
+WorkingDirectory=/srv/benedettine
+EnvironmentFile=/srv/benedettine/.env
+ExecStartPre=/srv/benedettine/.venv/bin/python manage.py migrate --noinput
+ExecStart=/srv/benedettine/.venv/bin/gunicorn benedettine.wsgi:application --bind 127.0.0.1:8000 --workers 3 --timeout 60
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target

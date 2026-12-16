@@ -1,0 +1,15 @@
+{% extends "wagtailadmin/admin_base.html" %}
+{% load wagtailadmin_tags %}
+{% block titletag %}Primo accesso{% endblock %}
+{% block bodyclass %}login{% endblock %}
+{% block furniture %}
+<main class="content-wrapper" id="main">
+  <h1>Primo accesso al gestionale</h1>
+  <div class="messages" role="status">{% if form.non_field_errors %}<ul>{% for e in form.non_field_errors %}<li class="error">{{ e }}</li>{% endfor %}</ul>{% endif %}</div>
+  <p>Crea l'account del primo amministratore. Questa pagina si disattiva da sola appena l'account esiste: le altre persone entreranno su invito.</p>
+  <form method="post" class="login-form" novalidate>{% csrf_token %}
+    {% for field in form %}{% formattedfield field %}{% endfor %}
+    <footer class="form-actions"><button type="submit" class="button">Crea l'account amministratore</button></footer>
+  </form>
+</main>
+{% endblock %}

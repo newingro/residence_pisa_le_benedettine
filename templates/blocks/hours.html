@@ -1,0 +1,11 @@
+{% load site_tags %}{% if site_info %}
+<div class="hours-box" role="group" aria-labelledby="orario-{{ block.id|default:'box' }}">
+  {% svg_icon "clock" %}
+  <div>
+    <p id="orario-{{ block.id|default:'box' }}"><strong>{{ value.title }}</strong></p>
+    <p class="hours">{{ site_info.checkin_hours }}</p>
+    {% if site_info.night_note %}<p class="small muted">{{ site_info.night_note }}</p>{% endif %}
+    {% if site_info.checkout_time %}<p>Check-out entro le {{ site_info.checkout_time|time:"H:i" }}</p>{% endif %}
+  </div>
+</div>
+{% endif %}

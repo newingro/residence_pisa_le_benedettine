@@ -1,0 +1,12 @@
+{% extends "accounts/_auth_base.html" %}
+{% load wagtailadmin_tags %}
+{% block titletag %}Verifica in due passaggi{% endblock %}
+{% block heading %}Verifica in due passaggi{% endblock %}
+{% block body %}
+<p>Apri l'app autenticatrice e inserisci il codice di 6 cifre per «Residence Le Benedettine».</p>
+<form method="post" class="login-form" novalidate>{% csrf_token %}<input type="hidden" name="next" value="{{ next }}">
+  {% formattedfield form.code %}
+  <footer class="form-actions"><button type="submit" class="button">Verifica</button></footer>
+</form>
+<p><a href="{% url 'twofactor_recovery' %}?next={{ next|urlencode }}">Non hai il telefono? Usa un codice di recupero</a></p>
+{% endblock %}

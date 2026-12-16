@@ -1,0 +1,18 @@
+<section class="panel bdt-panel" aria-labelledby="bdt-preview">
+  <h2 id="bdt-preview">Anteprima del sito e sicurezza</h2>
+  <div class="bdt-flex">
+    <div>
+      {% if preview_on %}
+        <p><strong>Anteprima bozze attiva</strong> in questa sessione: sul sito vedi pagine, camere, recapiti, listini e foto non ancora pubblicati.</p>
+        <form method="post" action="{% url 'benedettine_preview_off' %}">{% csrf_token %}<button class="button button-secondary" type="submit">Disattiva anteprima</button> <a class="button" href="/" target="_blank" rel="noopener">Apri il sito</a></form>
+      {% else %}
+        <p>Il sito pubblico mostra solo contenuti pubblicati e foto autorizzate.</p>
+        <form method="post" action="{% url 'benedettine_preview_on' %}">{% csrf_token %}<button class="button" type="submit">Apri il sito con le bozze</button></form>
+      {% endif %}
+    </div>
+    <div>
+      <p><span class="w-status {% if has_2fa %}w-status--primary{% endif %}">{{ account_status }}</span></p>
+      <p class="help">{{ global_status }} · <a href="{% url 'twofactor_manage' %}">Gestisci la verifica in due passaggi</a></p>
+    </div>
+  </div>
+</section>

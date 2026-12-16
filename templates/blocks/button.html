@@ -1,0 +1,1 @@
+{% load wagtailcore_tags %}{% if not value.page or value.page.live or preview_drafts or request.is_preview %}<p><a class="button{% if value.style == 'secondary' %} button--secondary{% endif %}" href="{% if value.page %}{% pageurl value.page %}{% else %}{{ value.url }}{% endif %}">{{ value.label }}</a></p>{% endif %}

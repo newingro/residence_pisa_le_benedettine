@@ -1,0 +1,5 @@
+<section aria-labelledby="titolo-tabella-tariffe">
+  {% if value.title %}<h2 id="titolo-tabella-tariffe">{{ value.title }}</h2>{% endif %}
+  {% if value.intro %}<p>{{ value.intro }}</p>{% endif %}
+  {% include "includes/price_table.html" with table_id="blocco" %}
+</section>

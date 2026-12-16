@@ -1,0 +1,10 @@
+{% load wagtailcore_tags site_tags %}
+<section class="faq">
+  {% if value.title %}<h2>{{ value.title }}</h2>{% endif %}
+  {% for item in value.items %}
+  <details>
+    <summary>{{ item.question }}</summary>
+    <div class="answer prose">{% tokens item.answer|richtext %}</div>
+  </details>
+  {% endfor %}
+</section>

@@ -1,0 +1,15 @@
+{% extends "admin_custom/base.html" %}
+{% block main %}
+<p>Il personale entra solo con un invito nominativo. Non esiste registrazione libera.</p>
+<p><a class="button" href="{% url 'invitation_create' %}">Nuovo invito</a></p>
+<table class="listing">
+  <thead><tr><th>Persona</th><th>Ruolo</th><th>Newsletter</th><th>Stato</th><th>Creato</th><th></th></tr></thead>
+  <tbody>
+  {% for i in invitations %}
+    <tr><td>{{ i.first_name }} {{ i.last_name }}<br><span class="help">{{ i.email }}</span></td><td>{{ i.get_role_display }}</td><td>{% if i.can_send_newsletter %}Sì{% else %}No{% endif %}</td>
+      <td>{{ i.state }}</td><td>{{ i.created_at|date:"d/m/Y H:i" }}{% if i.created_by %}<br><span class="help">{{ i.created_by.email }}</span>{% endif %}</td>
+      <td>{% if i.is_usable %}<form method="post" action="{% url 'invitation_revoke' i.pk %}">{% csrf_token %}<button class="button button-small no" type="submit">Revoca</button></form>{% endif %}</td></tr>
+  {% empty %}<tr><td colspan="6">Nessun invito.</td></tr>{% endfor %}
+  </tbody>
+</table>
+{% endblock %}

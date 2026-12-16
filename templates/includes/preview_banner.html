@@ -1,0 +1,12 @@
+{% load wagtailcore_tags %}{% if preview_drafts or request.is_preview %}
+<div class="preview-banner" role="region" aria-label="Anteprima">
+  <div class="container">
+    <span class="badge-draft">Anteprima</span>
+    <span><strong>Stai vedendo contenuti in bozza</strong>, non visibili al pubblico{% if request.preview_price_list_id %} · listino in anteprima alla data {{ request.today|date:"d/m/Y" }}{% endif %}.</span>
+    {% if page and page.pk %}<a href="{% url 'wagtailadmin_pages:edit' page.pk %}">Modifica questa pagina</a>{% endif %}
+    {% if preview_drafts %}
+    <form method="post" action="{% url 'benedettine_preview_off' %}">{% csrf_token %}<input type="hidden" name="next" value="/gestionale/"><button class="button button--small button--secondary" type="submit">Esci dall'anteprima</button></form>
+    {% endif %}
+  </div>
+</div>
+{% endif %}

@@ -1,0 +1,32 @@
+{% load static site_tags page_tags media_tags wagtailcore_tags %}<!DOCTYPE html>
+<html lang="it" class="no-js">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{% if page.seo_title %}{{ page.seo_title }}{% elif page %}{{ page.title }} · Residence Le Benedettine{% else %}Residence Le Benedettine{% endif %}{% endblock %}</title>
+  {% if page.search_description %}<meta name="description" content="{{ page.search_description }}">{% endif %}
+  {% if environment_label or preview_drafts or is_draft_view %}<meta name="robots" content="noindex, nofollow">{% endif %}
+  {% if page %}<link rel="canonical" href="{{ site_base_url }}{{ page.url }}">{% endif %}
+  <meta property="og:site_name" content="Residence Le Benedettine">
+  <meta property="og:title" content="{% if page.seo_title %}{{ page.seo_title }}{% else %}{{ page.title|default:'Residence Le Benedettine' }}{% endif %}">
+  {% if page.search_description %}<meta property="og:description" content="{{ page.search_description }}">{% endif %}
+  {% if page.og_image %}{% image_url page.og_image as og_url %}{% if og_url %}<meta property="og:image" content="{{ site_base_url }}{{ og_url }}">{% endif %}{% endif %}
+  <link rel="preload" href="{% static 'fonts/source-sans-3-latin-400-normal.woff2' %}" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="{% static 'fonts/source-serif-4-latin-600-normal.woff2' %}" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="{% static 'css/site.css' %}">
+  <link rel="icon" href="{% static 'img/favicon.svg' %}" type="image/svg+xml">
+  <script src="{% static 'js/site.js' %}" defer></script>
+  {% block extra_head %}{% endblock %}
+</head>
+<body class="{% block body_class %}{% endblock %}">
+  <a class="skip-link" href="#contenuto">Vai al contenuto</a>
+  {% if environment_label %}<div class="env-ribbon" role="note">{{ environment_label }}: sito non pubblico, dati di prova.</div>{% endif %}
+  {% include "includes/preview_banner.html" %}
+  {% include "includes/header.html" %}
+  <main id="contenuto" tabindex="-1">
+    {% block content %}{% endblock %}
+  </main>
+  {% include "includes/footer.html" %}
+  {% block lightbox %}{% endblock %}
+</body>
+</html>

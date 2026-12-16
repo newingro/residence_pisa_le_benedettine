@@ -1,0 +1,14 @@
+{% load site_tags media_tags %}{% if site_info %}
+<section class="route-card" aria-labelledby="indirizzo-{{ block.id|default:'box' }}">
+  <div>
+    <h2 id="indirizzo-{{ block.id|default:'box' }}">{{ value.title }}</h2>
+    <address>Residence Le Benedettine<br>{{ site_info.address_street }}<br>{{ site_info.address_postcode }} {{ site_info.address_city }}</address>
+    <p class="button-row">
+      <a class="button" href="https://www.google.com/maps/dir/?api=1&amp;destination={{ site_info.route_destination|urlencode }}" rel="noopener">{% svg_icon "pin" %}Apri il percorso<span class="visually-hidden"> (sito esterno)</span></a>
+      <a class="button button--secondary" href="https://www.openstreetmap.org/search?query={{ site_info.route_destination|urlencode }}" rel="noopener">OpenStreetMap<span class="visually-hidden"> (sito esterno)</span></a>
+    </p>
+    <p class="small muted">Nessuna mappa viene caricata in questa pagina: i pulsanti aprono il servizio scelto in una nuova navigazione.</p>
+  </div>
+  {% if value.image %}{% picture value.image "card" sizes="(max-width: 720px) 100vw, 40vw" as img_html %}{% if img_html %}<figure>{{ img_html }}{% if value.caption %}<figcaption>{{ value.caption }}</figcaption>{% endif %}</figure>{% endif %}{% endif %}
+</section>
+{% endif %}

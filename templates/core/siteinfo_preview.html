@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-header"><div class="container"><h1>Anteprima: recapiti, orari e gestore</h1><p class="lead">Così appaiono i dati condivisi in home, contatti, moduli e footer.</p></div></div>
+<div class="section"><div class="container">
+  {% include "blocks/hours.html" with value=preview_hours %}
+  {% include "blocks/contacts.html" with value=preview_contacts %}
+  {% include "blocks/pec.html" with value=preview_contacts %}
+</div></div>
+{% endblock %}

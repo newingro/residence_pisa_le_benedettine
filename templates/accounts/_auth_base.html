@@ -1,0 +1,11 @@
+{% extends "wagtailadmin/admin_base.html" %}
+{% load i18n wagtailadmin_tags %}
+{% block bodyclass %}login{% endblock %}
+{% block furniture %}
+<main class="content-wrapper" id="main">
+  <h1>{% block heading %}{% endblock %}</h1>
+  <div class="messages" role="status">{% if messages or form.non_field_errors %}<ul>{% for e in form.non_field_errors %}<li class="error">{{ e }}</li>{% endfor %}{% for m in messages %}<li class="{{ m.tags }}">{{ m }}</li>{% endfor %}</ul>{% endif %}</div>
+  {% block body %}{% endblock %}
+  <p><form method="post" action="{% url 'wagtailadmin_logout' %}">{% csrf_token %}<button class="button button-secondary" type="submit">Esci</button></form></p>
+</main>
+{% endblock %}

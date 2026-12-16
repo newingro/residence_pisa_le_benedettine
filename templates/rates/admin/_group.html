@@ -1,0 +1,19 @@
+<section class="bdt-section">
+  <h2>{{ title }}</h2>
+  {% if lists %}
+  <table class="listing">
+    <thead><tr><th>Listino</th><th>Periodo</th><th>Ribasso</th><th>Stato</th><th>Pubblicato da</th></tr></thead>
+    <tbody>
+    {% for pl in lists %}
+      <tr>
+        <td><a href="{% url 'rates_detail' pl.pk %}"><strong>{{ pl.name }}</strong></a></td>
+        <td>{{ pl.period_display }}</td>
+        <td>{{ pl.discount_display }}</td>
+        <td>{{ pl.get_status_display }}</td>
+        <td>{% if pl.published_by %}{{ pl.published_by.get_full_name|default:pl.published_by.email }} · {{ pl.published_at|date:"d/m/Y H:i" }}{% else %}—{% endif %}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}<p class="help">{{ empty }}</p>{% endif %}
+</section>

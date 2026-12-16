@@ -1,0 +1,11 @@
+{% load site_tags %}{% if site_info %}
+<div class="pec-box">
+  <h2>{{ value.title }}</h2>
+  {% if value.text %}<p>{% tokens value.text %}</p>{% endif %}
+  <div class="pec-row">
+    <span class="pec-address" id="pec-{{ block.id|default:'indirizzo' }}">{{ site_info.pec }}</span>
+    <button class="button button--small button--secondary" type="button" hidden data-copy="pec-{{ block.id|default:'indirizzo' }}" data-copy-status="pec-stato-{{ block.id|default:'indirizzo' }}">{% svg_icon "copy" %}Copia PEC</button>
+  </div>
+  <p class="copy-status" id="pec-stato-{{ block.id|default:'indirizzo' }}" role="status" aria-live="polite"></p>
+</div>
+{% endif %}

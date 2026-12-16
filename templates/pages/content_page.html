@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% load wagtailcore_tags site_tags %}
+{% block content %}
+<div class="page-header">
+  <div class="container">
+    <h1>{{ page.title }}{% if is_draft_view %} <span class="badge-draft">bozza</span>{% endif %}</h1>
+    {% if page.intro %}<p class="lead">{% tokens page.intro %}</p>{% endif %}
+  </div>
+</div>
+<div class="section">
+  <div class="container">
+    <div class="stream">
+      {% for block in page.body %}{% include_block block %}{% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block lightbox %}{% include "includes/lightbox.html" %}{% endblock %}

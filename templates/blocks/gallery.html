@@ -1,0 +1,16 @@
+{% load media_tags %}
+<section class="gallery" aria-labelledby="galleria-{{ block.id|default:value.title|slugify }}">
+  <span class="gallery-kind gallery-kind--{{ value.kind }}">{% if value.kind == "citta" %}La città · non è il residence{% else %}Il residence{% endif %}</span>
+  <h2 id="galleria-{{ block.id|default:value.title|slugify }}">{{ value.title }}</h2>
+  {% if value.intro %}<p class="muted">{{ value.intro }}</p>{% endif %}
+  <ul class="gallery-grid" data-gallery>
+    {% for item in value.items %}{% if item.image|visible_for:request %}
+    <li><figure>
+      <a class="gallery-open" href="{% image_url item.image 'max-1800x1350|format-jpeg' %}" data-gallery-item data-caption="{{ item.caption }}{% if item.image.credit %} · {{ item.image.credit }}{% endif %}" data-alt="{{ item.image.description }}">
+        {% picture item.image "gallery" sizes="(max-width: 600px) 100vw, 25vw" %}<span class="visually-hidden">Ingrandisci: </span>
+      </a>
+      <figcaption>{{ item.caption }}{% if item.image.credit %} <span class="credit">{{ item.image.credit }}</span>{% endif %}</figcaption>
+    </figure></li>
+    {% endif %}{% endfor %}
+  </ul>
+</section>

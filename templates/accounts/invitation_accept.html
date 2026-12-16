@@ -1,0 +1,16 @@
+{% extends "wagtailadmin/admin_base.html" %}
+{% load wagtailadmin_tags %}
+{% block titletag %}Attiva il tuo account{% endblock %}
+{% block bodyclass %}login{% endblock %}
+{% block furniture %}
+<main class="content-wrapper" id="main">
+  <h1>Attiva il tuo account</h1>
+  <div class="messages" role="status">{% if form.non_field_errors %}<ul>{% for e in form.non_field_errors %}<li class="error">{{ e }}</li>{% endfor %}</ul>{% endif %}</div>
+  <p>{{ invitation.first_name }} {{ invitation.last_name }} · <strong>{{ invitation.email }}</strong><br>Ruolo: {{ invitation.get_role_display }}</p>
+  <form method="post" class="login-form" novalidate>{% csrf_token %}
+    {% formattedfield form.password1 %}
+    {% formattedfield form.password2 %}
+    <footer class="form-actions"><button type="submit" class="button">Attiva l'account</button></footer>
+  </form>
+</main>
+{% endblock %}

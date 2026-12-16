@@ -1,0 +1,9 @@
+{% extends "admin_custom/base.html" %}
+{% load wagtailadmin_tags %}
+{% block main %}
+<form method="post" novalidate>{% csrf_token %}
+  {% for field in form %}{% formattedfield field %}{% endfor %}
+  <p class="help">Il collegamento personale arriva via email, vale 3 giorni e si usa una volta sola. Il ruolo «Amministratore» include la gestione dei contenuti; l'invio newsletter è un permesso separato.</p>
+  <button class="button" type="submit">Invia l'invito</button>
+</form>
+{% endblock %}
